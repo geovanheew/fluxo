@@ -52,7 +52,7 @@ export const Accordion: React.FC<AccordionProps> = observer(
 			durationMs: 500,
 		});
 		const contentId = `${id}-content`;
-		const titleId = `${id}-title-${useId()}`;
+		const descriptionId = useId();
 		const isControlled = controlledExpanded !== undefined;
 		const expanded = isControlled ? controlledExpanded : internalExpanded;
 		const reducedMotion = Accessibility.useReducedMotion;
@@ -68,12 +68,6 @@ export const Accordion: React.FC<AccordionProps> = observer(
 		return (
 			<div className={clsx(styles.accordion, className)} id={id} data-flx="ui.accordion.accordion.accordion">
 				<div className={styles.headerRow} data-flx="ui.accordion.accordion.header-row">
-					<div
-						className={styles.headerClickTarget}
-						onClick={handleToggle}
-						aria-hidden={true}
-						data-flx="ui.accordion.accordion.header-click-target.toggle.button"
-					/>
 					<div className={styles.headerContent} data-flx="ui.accordion.accordion.header-content">
 						<div className={styles.titleRow} data-flx="ui.accordion.accordion.title-row">
 							<FocusRing offset={-2} data-flx="ui.accordion.accordion.title.focus-ring">
@@ -83,11 +77,11 @@ export const Accordion: React.FC<AccordionProps> = observer(
 									className={styles.titleButton}
 									onClick={handleToggle}
 									aria-expanded={expanded}
-									aria-controls={contentId}
+									aria-controls={expanded ? contentId : undefined}
+									aria-describedby={description ? descriptionId : undefined}
 									data-flx="ui.accordion.accordion.title-button.toggle.button"
 								>
 									<span
-										id={titleId}
 										className={compact ? styles.compactTitle : sectionStyles.sectionTitle}
 										data-flx="ui.accordion.accordion.title"
 									>
@@ -102,14 +96,10 @@ export const Accordion: React.FC<AccordionProps> = observer(
 							) : null}
 						</div>
 						{description ? (
-							<button
-								type="button"
-								className={styles.descriptionButton}
-								onClick={handleToggle}
-								aria-expanded={expanded}
-								aria-controls={contentId}
-								aria-labelledby={titleId}
-								data-flx="ui.accordion.accordion.description-button.toggle.button"
+							<div
+								id={descriptionId}
+								className={styles.description}
+								data-flx="ui.accordion.accordion.description-container"
 							>
 								<span
 									className={compact ? styles.compactDescription : sectionStyles.sectionDescription}
@@ -117,27 +107,17 @@ export const Accordion: React.FC<AccordionProps> = observer(
 								>
 									{description}
 								</span>
-							</button>
+							</div>
 						) : null}
 					</div>
-					<FocusRing offset={-2} data-flx="ui.accordion.accordion.caret.focus-ring">
-						<button
-							type="button"
-							className={styles.caretButton}
-							onClick={handleToggle}
-							aria-expanded={expanded}
-							aria-controls={contentId}
-							aria-labelledby={titleId}
-							data-flx="ui.accordion.accordion.caret-button.toggle.button"
-						>
-							<CaretDownIcon
-								className={clsx(styles.caret, expanded && styles.caretExpanded)}
-								size={remFromPx(20)}
-								weight="bold"
-								data-flx="ui.accordion.accordion.caret"
-							/>
-						</button>
-					</FocusRing>
+					<span className={styles.caretContainer} aria-hidden="true" data-flx="ui.accordion.accordion.caret-container">
+						<CaretDownIcon
+							className={clsx(styles.caret, expanded && styles.caretExpanded)}
+							size={remFromPx(20)}
+							weight="bold"
+							data-flx="ui.accordion.accordion.caret"
+						/>
+					</span>
 				</div>
 				<AnimatePresence initial={false} data-flx="ui.accordion.accordion.animate-presence">
 					{expanded ? (

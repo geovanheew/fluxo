@@ -3,7 +3,6 @@
 import tooltipStyles from '@app/features/ui/components/SliderTooltip.module.css';
 import type {SliderTooltipController} from '@app/features/ui/components/slider/useSliderTooltip';
 import {FloatingPortal} from '@floating-ui/react';
-import {clsx} from 'clsx';
 import {AnimatePresence, motion} from 'framer-motion';
 import type React from 'react';
 
@@ -47,23 +46,6 @@ export function SliderTooltipPortal({
 					{...tooltip.tooltipMotion}
 				>
 					<div className={tooltipStyles.tooltip} data-flx="ui.slider.slider-tooltip-portal.div--2">
-						<div
-							ref={tooltip.arrowRef}
-							className={clsx(tooltipStyles.tooltipPointer, tooltipStyles.tooltipPointerBg)}
-							style={{
-								left: tooltip.tooltipPosition.arrowX != null ? `${tooltip.tooltipPosition.arrowX}px` : undefined,
-								marginLeft: tooltip.tooltipPosition.arrowX != null ? '0' : undefined,
-							}}
-							data-flx="ui.slider.slider-tooltip-portal.div--3"
-						/>
-						<div
-							className={tooltipStyles.tooltipPointer}
-							style={{
-								left: tooltip.tooltipPosition.arrowX != null ? `${tooltip.tooltipPosition.arrowX}px` : undefined,
-								marginLeft: tooltip.tooltipPosition.arrowX != null ? '0' : undefined,
-							}}
-							data-flx="ui.slider.slider-tooltip-portal.div--4"
-						/>
 						<div className={tooltipStyles.tooltipContent} data-flx="ui.slider.slider-tooltip-portal.div--5">
 							{onValueRender(value)}
 						</div>

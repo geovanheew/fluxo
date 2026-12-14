@@ -115,7 +115,7 @@
 	width: 100%;
 	max-width: min(25rem, calc(100vw - 2rem));
 	max-height: 100%;
-	border-radius: 1rem;
+	border-radius: var(--radius-menu);
 	box-sizing: border-box;
 }
 
@@ -125,9 +125,9 @@
 	max-height: calc(100svh - 3rem);
 	display: flex;
 	flex-direction: column;
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 	border: 0.0625rem solid var(--background-header-secondary);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-dialog);
 	box-shadow:
 		0 0 0 0.0625rem hsla(223, 7%, 20%, 0.08),
 		0 0.5rem 1.5rem -0.25rem rgba(0, 0, 0, 0.25),
@@ -252,15 +252,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.875rem;
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 }
 
 .layout.header.light {
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 }
 
 .layout.header.dark {
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 }
 
 .layout.footer {
@@ -269,7 +269,7 @@
 	align-items: center;
 	justify-content: flex-end;
 	gap: 0.5rem;
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 }
 
 .layout.footer > * {

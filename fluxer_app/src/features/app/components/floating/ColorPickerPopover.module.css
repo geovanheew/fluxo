@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 .container {
-	width: 16.25rem;
-	border-radius: 0.5rem;
-	border: 0.0625rem solid var(--background-header-secondary);
-	background-color: var(--background-primary);
+	width: min(16.25rem, 100vw - 2rem);
+	border-radius: var(--radius-menu);
+	border: 0.0625rem solid var(--background-modifier-accent);
+	background-color: var(--background-secondary-alt);
+	box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.24);
 	padding: 1rem;
 }
 
@@ -27,7 +28,7 @@
 .colorArea {
 	width: 100%;
 	height: 10rem;
-	border-radius: 0.25rem;
+	border-radius: var(--radius-row);
 	flex-shrink: 0;
 	cursor: crosshair;
 	user-select: none;
@@ -40,7 +41,7 @@
 .sliderTrack {
 	width: 100%;
 	height: 1rem;
-	border-radius: 0.25rem;
+	border-radius: var(--radius-row);
 	cursor: pointer;
 	user-select: none;
 }
@@ -54,7 +55,7 @@
 	box-shadow:
 		0 0 0 0.0625rem rgba(0, 0, 0, 0.3),
 		inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3);
-	transition: box-shadow 120ms ease;
+	transition: box-shadow var(--transition-control);
 }
 
 .sliderTrack .colorThumb {
@@ -64,14 +65,14 @@
 .colorThumb[data-focus-visible] {
 	box-shadow:
 		0 0 0 0.0625rem rgba(0, 0, 0, 0.3),
-		0 0 0 0.1875rem var(--border-color-focus),
+		0 0 0 0.1875rem var(--focus-primary),
 		inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3);
 }
 
 .colorThumb[data-dragging] {
 	box-shadow:
 		0 0 0 0.0625rem rgba(0, 0, 0, 0.3),
-		0 0 0 0.1875rem var(--background-modifier-accent-focus),
+		0 0 0 0.1875rem var(--focus-primary),
 		inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3);
 }
 

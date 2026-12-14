@@ -7910,8 +7910,8 @@ msgstr "按鈕"
 
 #. Help text under the theme color picker in the setup wizard branding step.
 #: src/features/app/components/setup/SetupBrandingFields.tsx
-msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo."
-msgstr "應用程式中的按鈕和醒目標示都會使用此顏色，手機瀏覽器也會將它用作工具列顏色。重設後將保留 Fluxer 的靛藍色。"
+msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar."
+msgstr "應用程式中的按鈕和醒目標示都會使用此顏色，手機瀏覽器也會將它用作工具列顏色。"
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Buttons can trigger context menus on click by passing the onClick event directly to openContextMenu."
@@ -32785,7 +32785,7 @@ msgstr "重寄驗證信"
 msgid "Resent"
 msgstr "已重新傳送"
 
-#. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Button that resets the theme color to the default in the setup wizard branding step.
 #. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx

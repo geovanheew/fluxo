@@ -23,35 +23,18 @@
 	cursor: pointer;
 }
 
-.headerClickTarget {
+.titleButton::after {
+	content: '';
 	position: absolute;
 	inset: 0;
-	z-index: 0;
-	padding: 0;
-	border: none;
-	background: transparent;
-	cursor: pointer;
-}
-
-.titleButton,
-.descriptionButton,
-.caretButton {
-	padding: 0;
-	border: none;
-	background: transparent;
-	cursor: pointer;
-	text-align: start;
 }
 
 .headerContent {
-	position: relative;
-	z-index: 1;
 	display: flex;
 	min-width: 0;
 	flex: 1;
 	flex-direction: column;
 	gap: 0;
-	pointer-events: none;
 }
 
 .titleRow {
@@ -62,23 +45,28 @@
 }
 
 .titleButton {
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	text-align: start;
 	display: flex;
 	box-sizing: border-box;
 	min-width: 0;
 	align-items: center;
 	flex: 0 1 auto;
-	pointer-events: auto;
 }
 
 .headerAction {
+	position: relative;
+	z-index: 1;
 	display: flex;
 	align-items: center;
 	flex: 0 0 auto;
 	min-height: 1.5rem;
-	pointer-events: auto;
 }
 
-.descriptionButton {
+.description {
 	display: flex;
 	box-sizing: border-box;
 	min-width: 0;
@@ -87,7 +75,6 @@
 	max-width: 100%;
 	padding-top: 0.125rem;
 	text-align: start;
-	pointer-events: auto;
 }
 
 .compactTitle {
@@ -103,9 +90,8 @@
 	color: var(--text-secondary);
 }
 
-.caretButton {
-	position: relative;
-	z-index: 1;
+.caretContainer {
+	pointer-events: none;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -113,17 +99,18 @@
 	width: 1.75rem;
 	height: 1.75rem;
 	margin-top: -0.125rem;
-	border-radius: 0.25rem;
+	border-radius: var(--radius-full);
+	transition: background-color var(--transition-control);
 }
 
-.caretButton:hover {
+.headerRow:has(.titleButton:is(:hover, :focus-visible)) .caretContainer {
 	background: var(--background-modifier-hover);
 }
 
 .caret {
 	flex-shrink: 0;
 	color: var(--text-secondary);
-	transition: transform 0.2s ease;
+	transition: transform var(--transition-spatial);
 }
 
 .caretExpanded {

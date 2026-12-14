@@ -7904,8 +7904,8 @@ msgstr "Mga button"
 
 #. Help text under the theme color picker in the setup wizard branding step.
 #: src/features/app/components/setup/SetupBrandingFields.tsx
-msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo."
-msgstr "Ginagamit ang kulay na ito sa mga button at highlight sa buong app, at ginagamit ito ng mga browser sa phone para sa toolbar nila. I-reset ito para panatilihin ang indigo ng Fluxer."
+msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar."
+msgstr "Ginagamit ang kulay na ito sa mga button at highlight sa buong app, at ginagamit ito ng mga browser sa phone para sa toolbar nila."
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Buttons can trigger context menus on click by passing the onClick event directly to openContextMenu."
@@ -32779,7 +32779,7 @@ msgstr "Ipadala ulit ang email"
 msgid "Resent"
 msgstr "Naipadala ulit"
 
-#. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Button that resets the theme color to the default in the setup wizard branding step.
 #. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx

@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import Accessibility from '@app/features/accessibility/state/Accessibility';
+import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import styles from '@app/features/ui/segmented_tabs/SegmentedTabs.module.css';
-import {getNextTabIndex, getTabNavigationDirection} from '@app/features/ui/tabs/TabKeyboardNavigation';
+import {
+	getHorizontalTabNavigationDirection,
+	getNextTabIndex,
+	getTabNavigationDirection,
+} from '@app/features/ui/tabs/TabKeyboardNavigation';
 import {clsx} from 'clsx';
-import {motion} from 'framer-motion';
 import type React from 'react';
 import {useRef} from 'react';
 
@@ -40,7 +43,10 @@ export function SegmentedTabs<T extends string = string>({
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, tabId: T) => {
 		const currentIndex = tabs.findIndex((tab) => tab.id === tabId);
 		if (currentIndex < 0) return;
-		const direction = getTabNavigationDirection(event.key, 'horizontal');
+		const direction =
+			radio && (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+				? getTabNavigationDirection(event.key, 'vertical')
+				: getHorizontalTabNavigationDirection(event.key, event.currentTarget);
 		if (!direction) return;
 		const nextIndex = getNextTabIndex(currentIndex, tabs.length, direction);
 		if (nextIndex == null) return;
@@ -60,55 +66,40 @@ export function SegmentedTabs<T extends string = string>({
 					: {role: 'tablist', 'aria-label': ariaLabel, 'aria-orientation': 'horizontal' as const})}
 				data-flx="ui.segmented-tabs.segmented-tabs.tab-list"
 			>
-				{tabs.map((tab) => {
+				{tabs.map((tab, index) => {
 					const isSelected = selectedTab === tab.id;
 					return (
-						<button
-							key={tab.id}
-							ref={(element) => {
-								if (element) {
-									tabRefs.current.set(tab.id, element);
-								} else {
-									tabRefs.current.delete(tab.id);
-								}
-							}}
-							type="button"
-							{...(radio ? {role: 'radio', 'aria-checked': isSelected} : {role: 'tab', 'aria-selected': isSelected})}
-							tabIndex={isSelected ? 0 : -1}
-							onClick={() => onTabChange(tab.id)}
-							onKeyDown={(event) => handleKeyDown(event, tab.id)}
-							className={clsx(styles.tab, isSelected ? styles.tabActive : styles.tabInactive)}
-							data-flx="ui.segmented-tabs.segmented-tabs.tab.button"
-						>
-							{tab.icon ? (
-								<span className={styles.tabContent} data-flx="ui.segmented-tabs.segmented-tabs.tab.content">
-									{tab.icon}
-									{tab.label}
-								</span>
-							) : (
-								tab.label
-							)}
-						</button>
+						<FocusRing key={tab.id} offset={-2} data-flx="ui.segmented-tabs.segmented-tabs.focus-ring">
+							<button
+								ref={(element) => {
+									if (element) {
+										tabRefs.current.set(tab.id, element);
+									} else {
+										tabRefs.current.delete(tab.id);
+									}
+								}}
+								type="button"
+								{...(radio ? {role: 'radio', 'aria-checked': isSelected} : {role: 'tab', 'aria-selected': isSelected})}
+								tabIndex={isSelected || (selectedIndex < 0 && index === 0) ? 0 : -1}
+								onClick={() => onTabChange(tab.id)}
+								onKeyDown={(event) => handleKeyDown(event, tab.id)}
+								className={clsx(styles.tab, isSelected ? styles.tabActive : styles.tabInactive)}
+								data-flx="ui.segmented-tabs.segmented-tabs.tab.button"
+							>
+								{tab.icon ? (
+									<span className={styles.tabContent} data-flx="ui.segmented-tabs.segmented-tabs.tab.content">
+										{tab.icon}
+										<span className={styles.tabLabel} data-flx="ui.segmented-tabs.segmented-tabs.tab.label">
+											{tab.label}
+										</span>
+									</span>
+								) : (
+									tab.label
+								)}
+							</button>
+						</FocusRing>
 					);
 				})}
-				<motion.div
-					className={styles.tabBackground}
-					layout
-					transition={
-						Accessibility.useReducedMotion
-							? {duration: 0}
-							: {
-									type: 'spring',
-									stiffness: 500,
-									damping: 35,
-								}
-					}
-					style={{
-						width: `calc((100% - 6px) / ${tabs.length})`,
-						insetInlineStart: `calc(3px + (100% - 6px) * ${selectedIndex} / ${tabs.length})`,
-					}}
-					data-flx="ui.segmented-tabs.segmented-tabs.tab-background"
-				/>
 			</div>
 		</div>
 	);

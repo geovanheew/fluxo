@@ -47,9 +47,15 @@ export const InlineEdit: React.FC<InlineEditProps> = observer((props) => {
 	const [mode, setMode] = useState<Mode>('idle');
 	const [draft, setDraft] = useState<string>(value);
 	const [error, setError] = useState<string | null>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	const restoreFocus = useRef(false);
 	const editableRef = useRef<HTMLDivElement | null>(null);
 	useEffect(() => {
 		if (mode === 'idle') {
+			if (restoreFocus.current) {
+				restoreFocus.current = false;
+				buttonRef.current?.focus({preventScroll: true});
+			}
 			setDraft(value);
 		}
 	}, [value, mode]);
@@ -93,12 +99,14 @@ export const InlineEdit: React.FC<InlineEditProps> = observer((props) => {
 		setDraft(value);
 		setMode('idle');
 	};
-	const doSave = async () => {
+	const doSave = async (fromKeyboard = false) => {
+		if (mode !== 'editing') return;
 		const next = draft.trim();
 		if (!canSave(next)) {
 			setError(getValidationError?.(next) ?? null);
 			return;
 		}
+		restoreFocus.current = fromKeyboard;
 		if (next === value.trim()) {
 			setMode('idle');
 			return;
@@ -132,24 +140,28 @@ export const InlineEdit: React.FC<InlineEditProps> = observer((props) => {
 		setDraft(next);
 	};
 	const handleEditableKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-		if (isIMEComposing(e)) {
+		if (mode === 'saving' || isIMEComposing(e)) {
 			return;
 		}
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			e.stopPropagation();
-			void doSave();
+			void doSave(true);
 			return;
 		}
 		if (e.key === 'Escape') {
 			e.preventDefault();
 			e.stopPropagation();
+			restoreFocus.current = true;
 			cancelEdit();
-			editableRef.current?.blur();
 			return;
 		}
 	};
 	const handleEditableBlur: React.FocusEventHandler<HTMLDivElement> = () => {
+		if (mode !== 'editing') {
+			restoreFocus.current = false;
+			return;
+		}
 		if (!canSave(draft)) {
 			cancelEdit();
 		} else {
@@ -164,6 +176,7 @@ export const InlineEdit: React.FC<InlineEditProps> = observer((props) => {
 			<div className={clsx(styles.container, className)} data-flx="ui.inline-edit.container">
 				<FocusRing offset={-2} data-flx="ui.inline-edit.focus-ring">
 					<button
+						ref={buttonRef}
 						type="button"
 						onClick={startEdit}
 						className={clsx(styles.idleButton, {[styles.placeholder]: showPlaceholder})}
@@ -207,7 +220,9 @@ export const InlineEdit: React.FC<InlineEditProps> = observer((props) => {
 				<div
 					ref={editableRef}
 					className={clsx(styles.inlineTextBase, styles.text, styles.editable, inputClassName)}
-					contentEditable="plaintext-only"
+					contentEditable={mode === 'editing' ? 'plaintext-only' : false}
+					aria-busy={mode === 'saving'}
+					aria-label={placeholder || value}
 					suppressContentEditableWarning
 					onInput={handleEditableInput}
 					onKeyDown={handleEditableKeyDown}

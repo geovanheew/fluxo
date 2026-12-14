@@ -10,6 +10,7 @@ import {PASSWORD_DESCRIPTOR, USERNAME_DESCRIPTOR} from '@app/features/i18n/utils
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {ColorPickerField} from '@app/features/ui/components/form/ColorPickerField';
+import {DATE_AND_TIME_DESCRIPTOR, DateTimePickerField} from '@app/features/ui/components/form/DateTimePickerField';
 import {Input, Textarea} from '@app/features/ui/components/form/FormInput';
 import {InlineEdit} from '@app/features/ui/components/InlineEdit';
 import styles from '@app/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.module.css';
@@ -19,6 +20,10 @@ import {Trans, useLingui} from '@lingui/react/macro';
 import {MagnifyingGlassIcon, UserIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
+import {useState} from 'react';
+
+export const PRIMARY_ACCENT = 0x3b82f6;
+export const SECONDARY_ACCENT = 0xff5733;
 
 const ENTER_YOUR_NAME_DESCRIPTOR = msg({
 	message: 'Enter your name',
@@ -165,6 +170,7 @@ export const InputsTab: React.FC<InputsTabProps> = observer(
 		setColor2,
 	}) => {
 		const {i18n} = useLingui();
+		const [date, setDate] = useState<Date | null>(null);
 		return (
 			<SettingsTabContainer data-flx="user.component-gallery-tab.inputs-tab.settings-tab-container">
 				<SettingsTabContent data-flx="user.component-gallery-tab.inputs-tab.settings-tab-content">
@@ -205,6 +211,12 @@ export const InputsTab: React.FC<InputsTabProps> = observer(
 								data-flx="user.component-gallery-tab.inputs-tab.input.set-password-value"
 							/>
 						</div>
+						<DateTimePickerField
+							label={i18n._(DATE_AND_TIME_DESCRIPTOR)}
+							value={date}
+							onChange={setDate}
+							data-flx="user.component-gallery-tab.inputs-tab.date-time-picker"
+						/>
 					</SettingsTabSection>
 					<SettingsTabSection
 						title={<Trans>Inputs with icons</Trans>}
@@ -339,12 +351,14 @@ export const InputsTab: React.FC<InputsTabProps> = observer(
 							<ColorPickerField
 								label={i18n._(PRIMARY_ACCENT_COLOR_DESCRIPTOR)}
 								value={color}
+								defaultValue={PRIMARY_ACCENT}
 								onChange={setColor}
 								data-flx="user.component-gallery-tab.inputs-tab.color-picker-field.set-color"
 							/>
 							<ColorPickerField
 								label={i18n._(SECONDARY_ACCENT_COLOR_DESCRIPTOR)}
 								value={color2}
+								defaultValue={SECONDARY_ACCENT}
 								onChange={setColor2}
 								data-flx="user.component-gallery-tab.inputs-tab.color-picker-field.set-color2"
 							/>

@@ -432,7 +432,11 @@ fn gather_wasm_inputs(project_root: &Path) -> Result<StepInputs> {
 fn gather_color_inputs(project_root: &Path) -> Result<StepInputs> {
     collect_file_digests(
         project_root,
-        &[PathBuf::from("scripts/GenerateColorSystem.ts")],
+        &[
+            PathBuf::from("scripts/GenerateColorSystem.ts"),
+            PathBuf::from("src/features/theme/utils/ColorSystemPalette.ts"),
+            PathBuf::from("src/features/theme/utils/FoundryTokens.json"),
+        ],
     )
 }
 

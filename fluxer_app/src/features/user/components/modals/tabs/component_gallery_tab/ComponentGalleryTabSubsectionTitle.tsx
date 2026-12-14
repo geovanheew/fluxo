@@ -4,8 +4,9 @@ import styles from '@app/features/user/components/modals/tabs/component_gallery_
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 
-export const SubsectionTitle: React.FC<{children: React.ReactNode}> = observer(({children}) => (
+export const SubsectionTitle: React.FC<{children: React.ReactNode; id?: string}> = observer(({children, id}) => (
 	<h4
+		id={id}
 		className={styles.subsectionTitle}
 		data-flx="user.component-gallery-tab.component-gallery-tab-subsection-title.subsection-title.subsection-title"
 	>

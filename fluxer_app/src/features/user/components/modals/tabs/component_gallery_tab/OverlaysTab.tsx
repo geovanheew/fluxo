@@ -9,6 +9,7 @@ import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {Button} from '@app/features/ui/button/Button';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
+import {isMobileExperienceEnabled} from '@app/features/ui/utils/MobileExperience';
 import styles from '@app/features/user/components/modals/tabs/component_gallery_tab/OverlaysTab.module.css';
 import {OPEN_MENU_ICON_DESCRIPTOR} from '@app/features/user/utils/UserMessageDescriptors';
 import {msg} from '@lingui/core/macro';
@@ -52,12 +53,13 @@ interface OverlaysTabProps {
 
 export const OverlaysTab: React.FC<OverlaysTabProps> = observer(({openContextMenu}) => {
 	const {i18n} = useLingui();
+	const mobile = isMobileExperienceEnabled();
 	return (
 		<SettingsTabContainer data-flx="user.component-gallery-tab.overlays-tab.settings-tab-container">
 			<SettingsTabContent data-flx="user.component-gallery-tab.overlays-tab.settings-tab-content">
 				<SettingsTabSection
 					title={<Trans>Tooltips</Trans>}
-					description={<Trans>Hover over buttons to see tooltips in different positions.</Trans>}
+					description={!mobile && <Trans>Hover over buttons to see tooltips in different positions.</Trans>}
 					data-flx="user.component-gallery-tab.overlays-tab.settings-tab-section"
 				>
 					<div className={styles.buttonsWrapper} data-flx="user.component-gallery-tab.overlays-tab.buttons-wrapper">
@@ -133,10 +135,12 @@ export const OverlaysTab: React.FC<OverlaysTabProps> = observer(({openContextMen
 				<SettingsTabSection
 					title={<Trans>Context menus</Trans>}
 					description={
-						<Trans>
-							Context menus can be opened with left-click (on buttons) or right-click (on other elements). This
-							demonstrates various menu items including checkboxes, radio buttons, sliders, and submenus.
-						</Trans>
+						!mobile && (
+							<Trans>
+								Context menus can be opened with left-click (on buttons) or right-click (on other elements). This
+								demonstrates various menu items including checkboxes, radio buttons, sliders, and submenus.
+							</Trans>
+						)
 					}
 					data-flx="user.component-gallery-tab.overlays-tab.settings-tab-section--3"
 				>
@@ -165,14 +169,18 @@ export const OverlaysTab: React.FC<OverlaysTabProps> = observer(({openContextMen
 							onClick={openContextMenu}
 							data-flx="user.component-gallery-tab.overlays-tab.button.open-context-menu--2"
 						/>
-						{/* biome-ignore lint/a11y/noStaticElementInteractions: gallery demo target for the context-menu sample. */}
-						<div
-							onContextMenu={openContextMenu}
-							className={styles.demoArea}
-							data-flx="user.component-gallery-tab.overlays-tab.demo-area.open-context-menu"
-						>
-							<Trans>Right-click here to open the context menu</Trans>
-						</div>
+						{!mobile && (
+							<>
+								{/* biome-ignore lint/a11y/noStaticElementInteractions: gallery demo target for the context-menu sample. */}
+								<div
+									onContextMenu={openContextMenu}
+									className={styles.demoArea}
+									data-flx="user.component-gallery-tab.overlays-tab.demo-area.open-context-menu"
+								>
+									<Trans>Right-click here to open the context menu</Trans>
+								</div>
+							</>
+						)}
 					</div>
 				</SettingsTabSection>
 			</SettingsTabContent>

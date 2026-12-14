@@ -128,18 +128,12 @@ export const CreateDMBottomSheet = observer(({isOpen, onClose}: CreateDMBottomSh
 					</div>
 				</Scroller>
 				<div className={styles.footer} ref={footerRef} data-flx="channel.create-dm-bottom-sheet.footer">
-					<Button
-						variant="secondary"
-						className={styles.cancelButton}
-						onClick={onClose}
-						data-flx="channel.create-dm-bottom-sheet.cancel-button.close"
-					>
+					<Button variant="secondary" onClick={onClose} data-flx="channel.create-dm-bottom-sheet.cancel-button.close">
 						<Trans>Cancel</Trans>
 					</Button>
 					{!restriction && (
 						<Button
 							variant="primary"
-							className={styles.createButton}
 							onClick={handleCreate}
 							disabled={modalLogic.isCreating}
 							submitting={modalLogic.isCreating}

@@ -43,7 +43,7 @@
 	composes: toolbar from '@app/features/ui/action_toolbar/ActionToolbar.module.css';
 	--action-toolbar-gap: 0;
 	--action-toolbar-padding: 0.125rem;
-	--message-action-bar-surface: var(--settings-surface-background, var(--form-surface-background));
+	--message-action-bar-surface: var(--settings-surface-background, var(--background-secondary-alt));
 	--message-action-bar-border: var(--settings-border-color, var(--background-modifier-accent));
 	--message-action-bar-hover-background: var(--settings-hover-background, var(--surface-interactive-hover-bg));
 	--message-action-bar-selected-background: var(--settings-selected-background, var(--surface-interactive-selected-bg));
@@ -129,7 +129,8 @@
 }
 
 .tooltipHint {
-	color: var(--text-primary-muted);
+	color: inherit;
+	opacity: 0.8;
 	font-size: 0.75rem;
 }
 

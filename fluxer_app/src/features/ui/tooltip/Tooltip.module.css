@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 .tooltip {
-	--tooltip-surface: var(--settings-surface-background, var(--form-surface-background));
+	--tooltip-surface: var(--text-primary);
 	--tooltip-border-width: 0.0625rem;
 	--tooltip-border-color: var(--settings-border-color, var(--background-modifier-accent));
 	--tooltip-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.22);
@@ -29,9 +29,9 @@
 	box-sizing: border-box;
 	max-width: 11.875rem;
 	border: var(--tooltip-border-width) solid var(--tooltip-active-border-color);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 	background: var(--tooltip-active-surface);
-	color: var(--text-primary);
+	color: var(--background-primary);
 	font-size: 0.8125rem;
 	font-weight: 500;
 	line-height: 1.125rem;
@@ -49,7 +49,7 @@
 }
 
 .tooltipContent {
-	padding: 0.4375rem 0.625rem;
+	padding: 0.4375rem 0.875rem;
 	overflow: hidden;
 	white-space: normal;
 	word-break: break-word;

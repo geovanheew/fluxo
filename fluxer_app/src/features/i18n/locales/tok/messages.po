@@ -7908,7 +7908,7 @@ msgstr ""
 
 #. Help text under the theme color picker in the setup wizard branding step.
 #: src/features/app/components/setup/SetupBrandingFields.tsx
-msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo."
+msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar."
 msgstr ""
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
@@ -32783,7 +32783,7 @@ msgstr ""
 msgid "Resent"
 msgstr ""
 
-#. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Button that resets the theme color to the default in the setup wizard branding step.
 #. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx

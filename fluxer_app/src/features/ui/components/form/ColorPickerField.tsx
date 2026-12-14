@@ -5,7 +5,7 @@ import {createNamedLoadableComponent} from '@app/features/platform/components/lo
 import {PASSWORD_MANAGER_IGNORE_ATTRIBUTES} from '@app/features/platform/utils/PasswordManagerAutocomplete';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import styles from '@app/features/ui/components/form/ColorPickerField.module.css';
-import surfaceStyles from '@app/features/ui/components/form/FormSurface.module.css';
+import picker from '@app/features/ui/components/form/PickerField.module.css';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -13,7 +13,7 @@ import {EyedropperIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useId, useState} from 'react';
 import {Button, Dialog, DialogTrigger, Popover} from 'react-aria-components';
 
 const COLOR_VALUE_DESCRIPTOR = msg({
@@ -60,7 +60,7 @@ function parseColor(input: string): {hex: string; num: number} | null {
 	if (raw.startsWith('#')) {
 		let h = raw.toUpperCase();
 		h = expandShortHex(h);
-		if (h.length === 9) h = h.slice(0, 7);
+		if (/^#[0-9A-F]{8}$/.test(h)) h = h.slice(0, 7);
 		if (/^#[0-9A-F]{6}$/.test(h)) return {hex: h, num: hexToNumber(h)};
 		return null;
 	}
@@ -166,14 +166,16 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 		onReset,
 		descriptionClassName,
 	} = props;
-	const containerRef = useRef<HTMLFieldSetElement>(null);
-	const inputRef = useRef<HTMLInputElement>(null);
+
 	const isShowingDefault = isDefaultValue && defaultValue !== undefined;
 	const getEffectiveValue = useCallback(() => {
 		return isShowingDefault ? defaultValue : value;
 	}, [value, defaultValue, isShowingDefault]);
 	const [inputValue, setInputValue] = useState(() => numberToHex(getEffectiveValue()));
 	const [showError, setShowError] = useState(false);
+	const id = useId();
+	const descriptionId = `${id}-description`;
+	const errorId = `${id}-error`;
 	const [popoutOpen, setPopoutOpen] = useState(false);
 	useEffect(() => {
 		if (!popoutOpen) {
@@ -187,7 +189,6 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 		const effectiveValue = getEffectiveValue();
 		if (!parsed) {
 			setShowError(true);
-			setInputValue(numberToHex(effectiveValue));
 			return;
 		}
 		if (parsed.num !== effectiveValue) {
@@ -196,19 +197,17 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 		setInputValue(parsed.hex);
 		setShowError(false);
 	}, [inputValue, getEffectiveValue, onChange]);
-	const handleInputBlur = useCallback(() => {
-		commitFromText();
-	}, [commitFromText]);
-	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = useCallback(
-		(e) => {
-			if (e.key === 'Enter') {
-				e.preventDefault();
-				commitFromText();
-				containerRef.current?.querySelector<HTMLButtonElement>('button[data-role="swatch"]')?.focus();
-			}
-		},
-		[commitFromText],
-	);
+	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			commitFromText();
+		} else if (event.key === 'Escape' && inputValue !== numberToHex(getEffectiveValue())) {
+			event.preventDefault();
+			event.stopPropagation();
+			setInputValue(numberToHex(getEffectiveValue()));
+			setShowError(false);
+		}
+	};
 	const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
 		setInputValue(e.target.value);
 		setShowError(false);
@@ -228,7 +227,7 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 		if (onReset) {
 			onReset();
 		} else {
-			onChange(0);
+			onChange(defaultValue ?? 0);
 		}
 		const resetHex = defaultValue !== undefined ? numberToHex(defaultValue) : '#000000';
 		setInputValue(resetHex);
@@ -242,37 +241,29 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 	const iconOnSwatch = bestIconColorFor(swatchBackgroundCss);
 	return (
 		<FocusRing within={true} offset={-2} enabled={!disabled} data-flx="ui.form.color-picker-field.focus-ring">
-			<fieldset
-				ref={containerRef}
-				className={clsx(styles.fieldset, className)}
-				data-flx="ui.form.color-picker-field.fieldset"
-			>
+			<fieldset className={clsx(picker.fieldset, className)} data-flx="ui.form.color-picker-field.fieldset">
 				{label && (
-					<div className={styles.labelContainer} data-flx="ui.form.color-picker-field.label-container">
-						<legend className={styles.label} data-flx="ui.form.color-picker-field.label">
-							{label}
-						</legend>
-					</div>
+					<label id={`${id}-label`} htmlFor={id} className={picker.label} data-flx="ui.form.color-picker-field.label">
+						{label}
+					</label>
 				)}
-				<div className={styles.inputContainer} data-flx="ui.form.color-picker-field.input-container">
-					<div
-						className={clsx(styles.inputWrapper, surfaceStyles.surface)}
-						data-flx="ui.form.color-picker-field.input-wrapper"
-					>
+				<div className={picker.inputContainer} data-flx="ui.form.color-picker-field.input-container">
+					<div className={picker.inputWrapper} data-flx="ui.form.color-picker-field.input-wrapper">
 						<input
-							ref={inputRef}
+							id={id}
 							type="text"
 							data-flx="ui.form.color-picker-field.input.text"
 							{...PASSWORD_MANAGER_IGNORE_ATTRIBUTES}
 							value={inputValue}
 							onChange={handleInputChange}
-							onBlur={handleInputBlur}
+							onBlur={commitFromText}
 							onKeyDown={handleInputKeyDown}
 							placeholder="#000000, rgb(...), red"
 							maxLength={64}
 							disabled={disabled}
 							className={clsx(styles.input, showError && styles.inputError)}
-							aria-label={i18n._(COLOR_VALUE_DESCRIPTOR)}
+							aria-label={label ? undefined : i18n._(COLOR_VALUE_DESCRIPTOR)}
+							aria-describedby={showError ? `${descriptionId} ${errorId}` : descriptionId}
 							aria-invalid={showError}
 						/>
 						<div className={styles.divider} data-flx="ui.form.color-picker-field.divider" />
@@ -282,7 +273,7 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 							data-flx="ui.form.color-picker-field.dialog-trigger"
 						>
 							<Button
-								data-role="swatch"
+								aria-describedby={label ? `${id}-label` : undefined}
 								className={styles.swatchButton}
 								style={{backgroundColor: swatchBackgroundCss}}
 								aria-label={i18n._(OPEN_COLOR_PICKER_DESCRIPTOR)}
@@ -300,11 +291,11 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 							<Popover
 								placement="bottom start"
 								offset={8}
-								className={styles.popover}
+								className={picker.popover}
 								data-flx="ui.form.color-picker-field.popover"
 							>
 								<Dialog
-									className={styles.dialog}
+									className={picker.dialog}
 									aria-label={i18n._(COLOR_PICKER_DESCRIPTOR)}
 									data-flx="ui.form.color-picker-field.dialog"
 								>
@@ -318,16 +309,15 @@ export const ColorPickerField: React.FC<ColorPickerFieldProps> = observer((props
 							</Popover>
 						</DialogTrigger>
 					</div>
-					{
-						<p
-							className={clsx(styles.description, descriptionClassName)}
-							data-flx="ui.form.color-picker-field.description"
-						>
-							{description ?? <Trans>Type a color (hex, rgb(), hsl(), or name) or use the picker.</Trans>}
-						</p>
-					}
+					<p
+						id={descriptionId}
+						className={clsx(picker.description, descriptionClassName)}
+						data-flx="ui.form.color-picker-field.description"
+					>
+						{description ?? <Trans>Type a color (hex, rgb(), hsl(), or name) or use the picker.</Trans>}
+					</p>
 					{showError && (
-						<p className={styles.errorText} data-flx="ui.form.color-picker-field.error-text">
+						<p id={errorId} role="alert" className={picker.errorText} data-flx="ui.form.color-picker-field.error-text">
 							<Trans>That doesn't look like a valid color. Try hex, rgb(), hsl(), or a CSS color name.</Trans>
 						</p>
 					)}

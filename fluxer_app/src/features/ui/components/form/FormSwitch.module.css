@@ -2,7 +2,7 @@
 
 .container {
 	display: flex;
-	min-height: 2.75rem;
+	min-height: var(--control-size-md);
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
@@ -16,6 +16,7 @@
 }
 
 .labelContainer {
+	overflow-wrap: anywhere;
 	display: flex;
 	min-width: 0;
 	flex: 1 1 0%;
@@ -37,7 +38,8 @@
 	color: var(--text-primary);
 }
 
-.label.disabled {
+.labelContainer:has(.disabled) {
+	opacity: var(--opacity-disabled);
 	cursor: not-allowed;
 }
 
@@ -53,68 +55,66 @@
 }
 
 .switchRoot {
-	--switch-highlight: rgba(255, 255, 255, 0.1);
+	--switch-inset: 0.25rem;
+	--switch-thumb: 1.5rem;
 	display: inline-flex;
+	flex: none;
 	align-items: center;
 	position: relative;
-	height: 1.5rem;
-	width: 2.75rem;
-	border-radius: 624.9375rem;
-	background-color: rgb(107 114 128);
-	box-shadow:
-		inset 0 0.125rem 0.25rem 0 rgba(0, 0, 0, 0.15),
-		0 0.0625rem 0 0 var(--switch-highlight);
-	transition-property: color, background-color, border-color, box-shadow;
-	transition-duration: 150ms;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	height: calc(var(--switch-thumb) + 2 * var(--switch-inset));
+	width: calc(var(--switch-thumb) + 2 * var(--switch-inset) + 1.25rem);
+	border-radius: var(--radius-menu);
+	background-color: var(--background-tertiary);
+	box-shadow: inset 0 0 0 0.125rem var(--border-control);
+	transition:
+		background-color var(--transition-control),
+		box-shadow var(--transition-control);
 	cursor: pointer;
 }
 
-.switchRoot:hover {
-	--switch-highlight: rgba(255, 255, 255, 0.15);
+.compact .switchRoot {
+	--switch-inset: 0.125rem;
+	--switch-thumb: 1.25rem;
 }
 
 .switchRoot.disabled {
 	cursor: not-allowed;
-	opacity: 0.5;
+	opacity: var(--opacity-disabled);
 }
 
 .switchRoot[data-state='checked'] {
 	background-color: var(--brand-primary);
-	box-shadow:
-		inset 0 0.125rem 0.25rem 0 rgba(0, 0, 0, 0.1),
-		0 0.0625rem 0 0 rgba(255, 255, 255, 0.15);
+	box-shadow: none;
 }
 
 .switchThumb {
-	position: relative;
-	display: flex;
-	height: 1.25rem;
-	width: 1.25rem;
-	align-items: center;
-	justify-content: center;
-	border-radius: 624.9375rem;
-	background-color: white;
-	box-shadow:
-		inset 0 -0.0625rem 0.125rem 0 rgba(0, 0, 0, 0.08),
-		0 0.0625rem 0 0 rgba(0, 0, 0, 0.15),
-		0 0.125rem 0.25rem -0.0625rem rgba(0, 0, 0, 0.2);
-	transition-property: transform, box-shadow;
-	transition-duration: 150ms;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-	transform: translateX(calc(0.125rem * var(--switch-travel-sign, 1)));
+	display: grid;
+	place-items: center;
+	margin-inline-start: var(--switch-inset);
+	height: var(--switch-thumb);
+	width: var(--switch-thumb);
+	border-radius: 50%;
+	background-color: var(--border-control);
+	transition:
+		transform var(--transition-spatial),
+		scale var(--transition-spatial),
+		background-color var(--transition-control),
+		box-shadow var(--transition-control);
 }
 
-.switchRoot:active .switchThumb {
-	box-shadow:
-		inset 0 0.0625rem 0.125rem 0 rgba(0, 0, 0, 0.1),
-		0 0 0 0 rgba(0, 0, 0, 0.15),
-		0 0.0625rem 0.125rem -0.0625rem rgba(0, 0, 0, 0.15);
+@media (hover: hover) and (pointer: fine) {
+	.switchRoot:hover:not(:disabled) .switchThumb {
+		box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--text-primary) 8%, transparent);
+	}
+}
+
+.switchRoot:active:not(:disabled) .switchThumb {
+	scale: 1.15;
 }
 
 .switchThumb[data-state='checked'] {
 	background-color: var(--brand-primary-fill);
-	transform: translateX(calc(1.375rem * var(--switch-travel-sign, 1)));
+	transform: translateX(calc(1.25rem * var(--switch-travel-sign, 1)));
 }
 
 :global(html[dir='rtl']) .switchRoot {
@@ -126,5 +126,5 @@
 }
 
 .iconUnchecked {
-	color: rgb(107 114 128);
+	color: var(--background-tertiary);
 }

@@ -302,7 +302,7 @@ function resolveVariableValue(name: string, values: ReadonlyMap<string, string>,
 function getGroupId(name: string): string {
 	if (name.startsWith('--font')) return 'typography';
 	if (name.startsWith('--z-index')) return 'layering';
-	if (name.startsWith('--transition')) return 'motion';
+	if (name.startsWith('--transition') || name.startsWith('--motion-')) return 'motion';
 	if (name.startsWith('--shadow')) return 'borders';
 	if (name.includes('scrollbar')) return 'scrolling';
 	if (name.startsWith('--message')) return 'messages';
@@ -313,7 +313,7 @@ function getGroupId(name: string): string {
 	if (name.startsWith('--code') || name.startsWith('--ansi') || name === '--text-code') return 'code';
 	if (name.includes('table')) return 'tables';
 	if (name.startsWith('--markup') || name.includes('spoiler')) return 'markup';
-	if (name.startsWith('--alert')) return 'alerts';
+	if (name.startsWith('--alert') || name.startsWith('--toast-')) return 'alerts';
 	if (name.startsWith('--status')) return 'status';
 	if (name.startsWith('--brand') || name.startsWith('--accent') || name.startsWith('--plutonium')) return 'brand';
 	if (name.startsWith('--text')) return 'text';

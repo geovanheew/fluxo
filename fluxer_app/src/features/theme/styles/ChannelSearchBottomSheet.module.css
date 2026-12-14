@@ -14,11 +14,17 @@
 .searchInputWrapper {
 	position: relative;
 	display: flex;
-	height: 2.75rem;
+	height: var(--control-size-md);
 	align-items: center;
 	padding: 0 0.875rem;
-	background-color: var(--background-tertiary);
-	border-radius: 0.75rem;
+	background-color: var(--background-textarea);
+	border-radius: var(--radius-control);
+	transition: background-color var(--transition-control);
+}
+
+.searchInputWrapper:focus-within {
+	background-color: var(--background-header-primary-hover);
+	box-shadow: inset 0 0 0 0.125rem var(--focus-primary);
 }
 
 .searchIcon {
@@ -29,6 +35,7 @@
 }
 
 .searchInput {
+	min-width: 0;
 	margin-inline-start: 0.5rem;
 	height: 100%;
 	flex: 1;
@@ -44,6 +51,7 @@
 }
 
 .clearButton {
+	border-radius: var(--radius-menu);
 	margin-inline-start: 0.5rem;
 	display: flex;
 	height: 2rem;

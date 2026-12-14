@@ -2,18 +2,18 @@
 
 .container {
 	overflow: hidden;
-	background-color: var(--background-primary);
+	background-color: var(--background-secondary-alt);
 	z-index: var(--z-index-popout);
 }
 
 .containerAttached {
 	border: 0.0625rem solid var(--background-modifier-accent);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 	box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.24);
 }
 
 .containerDetached {
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 }
 
 .scroller {

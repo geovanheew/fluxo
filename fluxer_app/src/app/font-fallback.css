@@ -17,7 +17,7 @@
 	--font-fallback-mono:
 		'Noto Sans Mono', 'Fluxer Sans SC', 'Fluxer Sans TC', 'Fluxer Sans JP', 'Fluxer Sans KR', var(--font-fallback-sans);
 
-	--font-sans-primary: 'Fluxer Sans';
+	--font-sans-primary: 'Roboto Flex', 'Fluxer Sans';
 	--font-sans:
 		var(--font-sans-primary), 'Fluxer Sans Arabic', 'Fluxer Sans Hebrew', 'Fluxer Sans Devanagari', 'Fluxer Sans Bengali',
 		'Fluxer Sans Thai Looped', 'Fluxer Sans SC', 'Fluxer Sans TC', 'Fluxer Sans JP', 'Fluxer Sans KR', system-ui,

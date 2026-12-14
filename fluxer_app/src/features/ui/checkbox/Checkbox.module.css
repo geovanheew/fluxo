@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 .checkboxWrapper {
+	min-width: 0;
+	max-width: 100%;
 	display: flex;
 	align-items: flex-start;
 	position: relative;
@@ -12,11 +14,12 @@
 }
 
 .disabled {
-	opacity: 0.6;
+	cursor: not-allowed;
+	opacity: var(--opacity-disabled);
 }
 
 .menuDisabled {
-	opacity: 0.4;
+	opacity: var(--opacity-disabled);
 	cursor: not-allowed;
 	pointer-events: none;
 }
@@ -28,18 +31,23 @@
 	flex-shrink: 0;
 	width: 1.5rem;
 	height: 1.5rem;
-	--checkbox-default-border-color: color-mix(in srgb, var(--border-color) 70%, #fff 30%);
-	border: 0.0625rem solid var(--checkbox-border-color, var(--checkbox-default-border-color));
+	border: 0.0625rem solid var(--checkbox-border-color, var(--border-control));
 	box-sizing: border-box;
-	cursor: pointer;
+	background-color: var(--background-tertiary);
+	cursor: inherit;
+	transition:
+		background-color var(--transition-control),
+		border-color var(--transition-control);
 }
 
-:global(.theme-light) .checkbox {
-	--checkbox-default-border-color: color-mix(in srgb, var(--text-secondary) 70%, #000 30%);
+@media (hover: hover) and (pointer: fine) {
+	.checkboxWrapper:not(.disabled):hover .checkbox:not(.checked) {
+		background-color: var(--background-header-primary-hover);
+	}
 }
 
 .box {
-	border-radius: 0.1875rem;
+	border-radius: min(var(--radius-row), calc(var(--checkbox-size) * 0.25));
 }
 
 .round {
@@ -71,6 +79,7 @@
 }
 
 .labelText {
+	overflow-wrap: anywhere;
 	line-height: 1.25rem;
 }
 

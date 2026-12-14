@@ -74,13 +74,13 @@
 	);
 	background-color: var(--background-textarea);
 	border: 0.0625rem solid var(--background-modifier-accent);
-	border-radius: var(--radius-md);
-	transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+	border-radius: var(--radius-menu);
+	transition: border-color var(--transition-control);
 	--scrollbar-track-bg: var(--background-textarea);
 }
 
 .mainWrapperEditing:focus-within {
-	border-color: var(--background-modifier-accent-focus);
+	border-color: var(--focus-primary);
 }
 
 .uploadButtonColumn {
@@ -157,12 +157,12 @@
 	inset: 0;
 	border-radius: inherit;
 	box-shadow: inset 0 0 0 0.0625rem var(--composer-box-ring-color);
-	transition: box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: box-shadow var(--transition-control);
 	pointer-events: none;
 }
 
 .textareaOuterRow:focus-within {
-	--composer-box-ring-color: var(--floating-surface-ring-color-strong);
+	--composer-box-ring-color: var(--focus-primary);
 }
 
 .textareaOuterBare {

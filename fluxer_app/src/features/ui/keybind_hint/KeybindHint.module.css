@@ -8,11 +8,12 @@
 }
 
 .label {
-	color: var(--text-primary);
+	color: inherit;
 }
 
 .hint {
-	color: var(--text-secondary);
+	color: inherit;
+	opacity: 0.8;
 	font-size: 0.75rem;
 }
 

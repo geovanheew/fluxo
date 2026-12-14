@@ -18,14 +18,23 @@ interface SpinnerProps {
 	size?: SpinnerSize;
 }
 
-export const Spinner = observer(function Spinner({className, size = 'medium'}: SpinnerProps) {
+export function SpinnerGlyph({size = 'medium'}: Pick<SpinnerProps, 'size'>) {
 	return (
-		<span className={clsx(styles.spinner, className)} data-flx="ui.spinner.spinner">
-			<span className={styles.spinnerInner} data-flx="ui.spinner.spinner-inner">
-				<span className={clsx(styles.spinnerItem, styles[size])} data-flx="ui.spinner.spinner-item" />
-				<span className={clsx(styles.spinnerItem, styles[size], styles.delay1)} data-flx="ui.spinner.spinner-item--2" />
-				<span className={clsx(styles.spinnerItem, styles[size], styles.delay2)} data-flx="ui.spinner.spinner-item--3" />
-			</span>
+		<svg
+			className={clsx(styles.spinnerInner, styles[size])}
+			viewBox="0 0 16 16"
+			aria-hidden="true"
+			data-flx="ui.spinner.spinner-inner"
+		>
+			<circle className={styles.arc} cx="8" cy="8" r="7" pathLength="100" data-flx="ui.spinner.spinner-item" />
+		</svg>
+	);
+}
+
+export const Spinner = observer(function Spinner({className, size}: SpinnerProps) {
+	return (
+		<span className={clsx(styles.spinner, className)} role="status" data-flx="ui.spinner.spinner">
+			<SpinnerGlyph size={size} data-flx="ui.spinner.spinner-glyph" />
 			<span className={styles.srOnly} data-flx="ui.spinner.sr-only">
 				<Trans>Loading…</Trans>
 			</span>

@@ -4,7 +4,7 @@ import {createNamedLoadableComponent} from '@app/features/platform/components/lo
 import {PASSWORD_MANAGER_IGNORE_ATTRIBUTES} from '@app/features/platform/utils/PasswordManagerAutocomplete';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import styles from '@app/features/ui/components/form/DateTimePickerField.module.css';
-import surfaceStyles from '@app/features/ui/components/form/FormSurface.module.css';
+import picker from '@app/features/ui/components/form/PickerField.module.css';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {getDateFormatter} from '@fluxer/date_utils/src/DateFormatterCache';
 import {msg} from '@lingui/core/macro';
@@ -12,7 +12,7 @@ import {useLingui} from '@lingui/react/macro';
 import {CalendarBlankIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import type React from 'react';
-import {useCallback, useMemo, useState} from 'react';
+import {useCallback, useId, useMemo, useState} from 'react';
 import {Button, Dialog, DialogTrigger, Popover} from 'react-aria-components';
 import type {DayPicker as DayPickerComponent} from 'react-day-picker';
 
@@ -20,7 +20,7 @@ const SELECT_A_DATE_AND_TIME_DESCRIPTOR = msg({
 	message: 'Select a date and time',
 	comment: 'Form placeholder for a date and time field.',
 });
-const DATE_AND_TIME_DESCRIPTOR = msg({
+export const DATE_AND_TIME_DESCRIPTOR = msg({
 	message: 'Date and time',
 	comment: 'Form field label for a date and time value.',
 });
@@ -82,9 +82,20 @@ function toTimeString(date: Date): string {
 export const DateTimePickerField: React.FC<DateTimePickerFieldProps> = (props) => {
 	const {i18n} = useLingui();
 	const {label, description, value, onChange, minDate, maxDate, disabled, error, className} = props;
+	const id = useId();
+	const descriptionId = `${id}-description`;
+	const errorId = `${id}-error`;
 	const [popoutOpen, setPopoutOpen] = useState(false);
 	const displayValue = useMemo(() => formatDisplayDate(i18n.locale, value), [i18n.locale, value]);
 	const timeValue = useMemo(() => (value ? toTimeString(value) : '00:00'), [value]);
+	const commitDate = useCallback(
+		(date: Date) => {
+			if (minDate && date < minDate) onChange(minDate);
+			else if (maxDate && date > maxDate) onChange(maxDate);
+			else onChange(date);
+		},
+		[minDate, maxDate, onChange],
+	);
 	const handleDaySelect = useCallback(
 		(selected: Date | undefined) => {
 			if (!selected) {
@@ -93,9 +104,9 @@ export const DateTimePickerField: React.FC<DateTimePickerFieldProps> = (props) =
 			const current = value ?? new Date();
 			const merged = new Date(selected);
 			merged.setHours(current.getHours(), current.getMinutes(), 0, 0);
-			onChange(merged);
+			commitDate(merged);
 		},
-		[value, onChange],
+		[value, commitDate],
 	);
 	const handleTimeChange = useCallback(
 		(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,9 +118,9 @@ export const DateTimePickerField: React.FC<DateTimePickerFieldProps> = (props) =
 			const current = value ?? new Date();
 			const updated = new Date(current);
 			updated.setHours(hours, minutes, 0, 0);
-			onChange(updated);
+			commitDate(updated);
 		},
-		[value, onChange],
+		[value, commitDate],
 	);
 	const disabledMatcher = useMemo(() => {
 		const matchers: Array<{before: Date} | {after: Date}> = [];
@@ -146,101 +157,100 @@ export const DateTimePickerField: React.FC<DateTimePickerFieldProps> = (props) =
 	);
 	return (
 		<FocusRing within={true} offset={-2} enabled={!disabled} data-flx="ui.form.date-time-picker-field.focus-ring">
-			<fieldset className={clsx(styles.fieldset, className)} data-flx="ui.form.date-time-picker-field.fieldset">
+			<fieldset className={clsx(picker.fieldset, className)} data-flx="ui.form.date-time-picker-field.fieldset">
 				{label && (
-					<div className={styles.labelContainer} data-flx="ui.form.date-time-picker-field.label-container">
-						<legend className={styles.label} data-flx="ui.form.date-time-picker-field.label">
-							{label}
-						</legend>
-					</div>
+					<label htmlFor={id} className={picker.label} data-flx="ui.form.date-time-picker-field.label">
+						{label}
+					</label>
 				)}
-				<div className={styles.inputContainer} data-flx="ui.form.date-time-picker-field.input-container">
-					<div
-						className={clsx(styles.inputWrapper, surfaceStyles.surface)}
-						data-flx="ui.form.date-time-picker-field.input-wrapper"
+				<div className={picker.inputContainer} data-flx="ui.form.date-time-picker-field.input-container">
+					<DialogTrigger
+						isOpen={popoutOpen}
+						onOpenChange={setPopoutOpen}
+						data-flx="ui.form.date-time-picker-field.dialog-trigger"
 					>
-						<input
-							type="text"
-							data-flx="ui.form.date-time-picker-field.input.text"
-							{...PASSWORD_MANAGER_IGNORE_ATTRIBUTES}
-							readOnly={true}
-							value={displayValue}
-							placeholder={i18n._(SELECT_A_DATE_AND_TIME_DESCRIPTOR)}
-							disabled={disabled}
-							className={styles.input}
-							aria-label={label ?? i18n._(DATE_AND_TIME_DESCRIPTOR)}
-						/>
-						<div className={styles.divider} data-flx="ui.form.date-time-picker-field.divider" />
-						<DialogTrigger
-							isOpen={popoutOpen}
-							onOpenChange={setPopoutOpen}
-							data-flx="ui.form.date-time-picker-field.dialog-trigger"
+						<Button
+							id={id}
+							className={clsx(picker.inputWrapper, styles.calendarButton)}
+							aria-label={label ?? i18n._(OPEN_DATE_PICKER_DESCRIPTOR)}
+							aria-describedby={[`${id}-value`, description && descriptionId, error && errorId]
+								.filter(Boolean)
+								.join(' ')}
+							aria-invalid={!!error}
+							isDisabled={disabled}
+							data-flx="ui.form.date-time-picker-field.calendar-button"
 						>
-							<Button
-								className={styles.calendarButton}
-								aria-label={i18n._(OPEN_DATE_PICKER_DESCRIPTOR)}
-								isDisabled={disabled}
-								data-flx="ui.form.date-time-picker-field.calendar-button"
+							<span
+								id={`${id}-value`}
+								className={clsx(styles.value, !value && styles.placeholder)}
+								data-flx="ui.form.date-time-picker-field.value"
 							>
-								<CalendarBlankIcon size={remFromPx(18)} data-flx="ui.form.date-time-picker-field.calendar-blank-icon" />
-							</Button>
-							<Popover
-								placement="bottom start"
-								offset={8}
-								className={styles.popover}
-								data-flx="ui.form.date-time-picker-field.popover"
+								{displayValue || i18n._(SELECT_A_DATE_AND_TIME_DESCRIPTOR)}
+							</span>
+							<CalendarBlankIcon
+								size={remFromPx(18)}
+								aria-hidden="true"
+								data-flx="ui.form.date-time-picker-field.calendar-blank-icon"
+							/>
+						</Button>
+						<Popover
+							placement="bottom start"
+							offset={8}
+							className={picker.popover}
+							data-flx="ui.form.date-time-picker-field.popover"
+						>
+							<Dialog
+								className={picker.dialog}
+								aria-label={i18n._(DATE_PICKER_DESCRIPTOR)}
+								data-flx="ui.form.date-time-picker-field.dialog"
 							>
-								<Dialog
-									className={styles.dialog}
-									aria-label={i18n._(DATE_PICKER_DESCRIPTOR)}
-									data-flx="ui.form.date-time-picker-field.dialog"
-								>
-									<div
-										className={styles.calendarContainer}
-										data-flx="ui.form.date-time-picker-field.calendar-container"
-									>
-										<DayPicker
-											mode="single"
-											selected={value ?? undefined}
-											onSelect={handleDaySelect}
-											startMonth={minDate}
-											endMonth={maxDate}
-											disabled={disabledMatcher}
-											defaultMonth={value ?? undefined}
-											showOutsideDays={true}
-											classNames={calendarClassNames}
-											data-flx="ui.form.date-time-picker-field.day-picker.day-select"
+								<div className={styles.calendarContainer} data-flx="ui.form.date-time-picker-field.calendar-container">
+									<DayPicker
+										mode="single"
+										selected={value ?? undefined}
+										onSelect={handleDaySelect}
+										startMonth={minDate}
+										endMonth={maxDate}
+										disabled={disabledMatcher}
+										defaultMonth={value ?? undefined}
+										showOutsideDays={true}
+										classNames={calendarClassNames}
+										data-flx="ui.form.date-time-picker-field.day-picker.day-select"
+									/>
+									<div className={styles.timeRow} data-flx="ui.form.date-time-picker-field.time-row">
+										<label
+											className={styles.timeLabel}
+											htmlFor={`${id}-time`}
+											data-flx="ui.form.date-time-picker-field.time-label"
+										>
+											{i18n._(TIME_DESCRIPTOR)}
+										</label>
+										<input
+											id={`${id}-time`}
+											type="time"
+											data-flx="ui.form.date-time-picker-field.rdp-time-input.time-change"
+											{...PASSWORD_MANAGER_IGNORE_ATTRIBUTES}
+											className={styles.timeInput}
+											value={timeValue}
+											onChange={handleTimeChange}
 										/>
-										<div className={styles.timeRow} data-flx="ui.form.date-time-picker-field.time-row">
-											<label
-												className={styles.timeLabel}
-												htmlFor="rdp-time-input"
-												data-flx="ui.form.date-time-picker-field.time-label"
-											>
-												{i18n._(TIME_DESCRIPTOR)}
-											</label>
-											<input
-												id="rdp-time-input"
-												type="time"
-												data-flx="ui.form.date-time-picker-field.rdp-time-input.time-change"
-												{...PASSWORD_MANAGER_IGNORE_ATTRIBUTES}
-												className={styles.timeInput}
-												value={timeValue}
-												onChange={handleTimeChange}
-											/>
-										</div>
 									</div>
-								</Dialog>
-							</Popover>
-						</DialogTrigger>
-					</div>
+								</div>
+							</Dialog>
+						</Popover>
+					</DialogTrigger>
 					{description && (
-						<p className={styles.description} data-flx="ui.form.date-time-picker-field.description">
+						<p id={descriptionId} className={picker.description} data-flx="ui.form.date-time-picker-field.description">
 							{description}
 						</p>
 					)}
 					{error && (
-						<p className={styles.errorText} data-flx="ui.form.date-time-picker-field.error-text">
+						<p
+							id={errorId}
+							role="alert"
+							className={picker.errorText}
+							data-flx="ui.form.date-time-picker-field.error-text"
+						>
 							{error}
 						</p>
 					)}

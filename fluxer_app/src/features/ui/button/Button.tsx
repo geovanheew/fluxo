@@ -2,6 +2,7 @@
 
 import {isKeyboardActivationKey} from '@app/features/input/utils/KeyboardUtils';
 import styles from '@app/features/ui/button/Button.module.css';
+import {SpinnerGlyph} from '@app/features/ui/components/Spinner';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {Button as BaseButton} from '@base-ui/react/button';
 import {clsx} from 'clsx';
@@ -123,6 +124,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, r
 					className,
 				)}
 				disabled={disabled}
+				aria-busy={submitting || undefined}
 				onClick={handleClick}
 				onKeyDown={handleKeyDown}
 				type={type}
@@ -145,18 +147,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, r
 								</>
 							)}
 						</div>
-						<div
-							className={clsx(styles.spinnerWrapper, {[styles.hidden]: !submitting})}
-							data-flx="ui.button.button.spinner-wrapper"
-						>
-							<span className={styles.spinner} data-flx="ui.button.button.spinner">
-								<span className={styles.spinnerInner} data-flx="ui.button.button.spinner-inner">
-									<span className={styles.spinnerItem} data-flx="ui.button.button.span" />
-									<span className={styles.spinnerItem} data-flx="ui.button.button.span--2" />
-									<span className={styles.spinnerItem} data-flx="ui.button.button.span--3" />
-								</span>
-							</span>
-						</div>
+						{submitting && (
+							<div className={styles.spinnerWrapper} data-flx="ui.button.button.spinner-wrapper">
+								<SpinnerGlyph size="small" data-flx="ui.button.button.spinner" />
+							</div>
+						)}
 					</div>
 				</div>
 			</BaseButton>

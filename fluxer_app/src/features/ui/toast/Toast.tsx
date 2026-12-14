@@ -7,6 +7,7 @@ import styles from '@app/features/ui/toast/Toast.module.css';
 import {isMobileExperienceEnabled} from '@app/features/ui/utils/MobileExperience';
 import {getReducedMotionProps} from '@app/features/ui/utils/ReducedMotionAnimation';
 import {CheckIcon, XIcon} from '@phosphor-icons/react';
+import {clsx} from 'clsx';
 import {motion} from 'framer-motion';
 import {observer} from 'mobx-react-lite';
 import {useCallback, useEffect, useRef} from 'react';
@@ -87,7 +88,8 @@ export const Toast = observer(
 				onKeyDown={handleKeyDown}
 				onMouseDown={handleMouseDown}
 				onFocus={handleFocus}
-				className={`${styles.toast} ${isMobileExperience ? styles.toastMobile : styles.toastDesktop}`}
+				className={clsx(styles.toast, isMobileExperience && styles.toastMobile)}
+				data-type={type}
 				role={type === 'error' ? 'alert' : 'status'}
 				aria-live={type === 'error' ? 'assertive' : 'polite'}
 				aria-atomic="true"
@@ -98,14 +100,14 @@ export const Toast = observer(
 				{type === 'success' ? (
 					<CheckIcon
 						weight="bold"
-						className={`${styles.icon} ${styles.iconSuccess} ${isMobileExperience ? styles.iconMobile : styles.iconDesktop}`}
+						className={`${styles.icon} ${isMobileExperience ? styles.iconMobile : styles.iconDesktop}`}
 						data-flx="ui.toast.toast.icon"
 					/>
 				) : null}
 				{type === 'error' ? (
 					<XIcon
 						weight="bold"
-						className={`${styles.icon} ${styles.iconError} ${isMobileExperience ? styles.iconMobile : styles.iconDesktop}`}
+						className={`${styles.icon} ${isMobileExperience ? styles.iconMobile : styles.iconDesktop}`}
 						data-flx="ui.toast.toast.icon--2"
 					/>
 				) : null}

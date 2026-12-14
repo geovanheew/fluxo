@@ -7,27 +7,25 @@
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	border: 0.0625rem solid;
+	border: 0.125rem solid;
 	cursor: pointer;
 	box-sizing: border-box;
-	transition: none;
+	transition: border-color var(--transition-control);
 }
 
 .radioButtonSelected {
 	border-color: var(--brand-primary-foreground);
-	background-color: var(--brand-primary);
 }
 
 .radioButtonUnselected {
-	border-color: var(--background-modifier-accent);
-	background-color: var(--form-surface-background);
+	border-color: var(--border-control);
 }
 
 .radioIndicator {
 	height: 0.375rem;
 	width: 0.375rem;
 	border-radius: 50%;
-	background-color: var(--brand-primary-fill);
+	background-color: var(--brand-primary-foreground);
 }
 
 .labelContent {

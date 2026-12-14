@@ -17,6 +17,14 @@ export function getTabNavigationDirection(key: string, orientation: TabListOrien
 	return null;
 }
 
+export function getHorizontalTabNavigationDirection(key: string, element: HTMLElement): TabNavigationDirection | null {
+	const direction = getTabNavigationDirection(key, 'horizontal');
+	if (direction !== 'previous' && direction !== 'next') return direction;
+	const rtl = element.ownerDocument.defaultView?.getComputedStyle(element).direction === 'rtl';
+	if (!rtl) return direction;
+	return direction === 'next' ? 'previous' : 'next';
+}
+
 export function getNextTabIndex(
 	currentIndex: number,
 	itemCount: number,

@@ -2,6 +2,7 @@
 
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import styles from '@app/features/ui/radio_group/RadioGroup.module.css';
+import {getNextTabIndex, getTabNavigationDirection} from '@app/features/ui/tabs/TabKeyboardNavigation';
 import {useDirection} from '@base-ui/react/direction-provider';
 import * as RadixRadioGroup from '@radix-ui/react-radio-group';
 import {clsx} from 'clsx';
@@ -36,6 +37,25 @@ interface RadioOptionItemProps<T> {
 	align: 'start' | 'center';
 }
 
+// Radix defers roving focus. A quick key release can clear its selection flag before focus arrives.
+// Move and activate together, keeping the item's normal click and form handling.
+function handleRadioNavigation(event: React.KeyboardEvent<HTMLDivElement>) {
+	if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+	const direction = getTabNavigationDirection(event.key, 'vertical');
+	if (!direction) return;
+	const options = Array.from(
+		event.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button[role="radio"]:enabled'),
+	);
+	const current = options.indexOf(event.target as HTMLButtonElement);
+	if (current < 0) return;
+	const next = getNextTabIndex(current, options.length, direction);
+	if (next == null) return;
+	event.preventDefault();
+	event.stopPropagation();
+	options[next].focus();
+	options[next].click();
+}
+
 const RadioOptionItem = <T,>({
 	option,
 	value,
@@ -53,7 +73,6 @@ const RadioOptionItem = <T,>({
 			focusTarget={radioRef}
 			ringTarget={radioRef}
 			offset={-2}
-			ringClassName={styles.focusRing}
 			enabled={!option.disabled && !groupDisabled}
 			data-flx="ui.radio-group.radio-group.radio-option-item.focus-ring"
 		>
@@ -68,32 +87,32 @@ const RadioOptionItem = <T,>({
 			>
 				<svg
 					className={styles.radioIndicator}
-					width="20"
-					height="20"
-					viewBox="0 0 40 40"
+					width="28"
+					height="28"
+					viewBox="0 0 28 28"
 					fill="none"
 					shapeRendering="geometricPrecision"
 					aria-hidden="true"
 					data-flx="ui.radio-group.radio-group.radio-option-item.radio-indicator"
 				>
 					<circle
-						cx="20"
-						cy="20"
-						r="20"
+						cx="14"
+						cy="14"
+						r="11"
 						className={styles.outerRadioBase}
 						data-flx="ui.radio-group.radio-group.radio-option-item.outer-radio-base"
 					/>
 					<circle
-						cx="20"
-						cy="20"
-						r="20"
+						cx="14"
+						cy="14"
+						r="11"
 						className={styles.outerRadioFill}
 						data-flx="ui.radio-group.radio-group.radio-option-item.outer-radio-fill"
 					/>
 					<circle
-						cx="20"
-						cy="20"
-						r="8"
+						cx="14"
+						cy="14"
+						r="5"
 						className={styles.innerDotRadio}
 						data-flx="ui.radio-group.radio-group.radio-option-item.inner-dot-radio"
 					/>
@@ -150,7 +169,7 @@ export const RadioGroup = observer(
 			const option = options.find((opt) => valueToString(opt.value) === str);
 			return option?.value;
 		};
-		const currentStringValue = value !== null ? valueToString(value) : undefined;
+		const currentStringValue = value !== null ? valueToString(value) : null;
 		const handleChange = (newStringValue: string) => {
 			const nextValue = stringToValue(newStringValue);
 			if (nextValue !== undefined) {
@@ -164,6 +183,7 @@ export const RadioGroup = observer(
 				onValueChange={handleChange}
 				disabled={disabled}
 				orientation="vertical"
+				onKeyDownCapture={handleRadioNavigation}
 				dir={direction}
 				aria-label={ariaLabel}
 				data-flx="ui.radio-group.radio-group.group"

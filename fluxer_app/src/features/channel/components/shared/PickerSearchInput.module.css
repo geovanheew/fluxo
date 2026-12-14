@@ -13,7 +13,7 @@
 	justify-content: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: var(--radius-md);
+	border-radius: var(--radius-menu);
 	color: var(--text-primary);
 	cursor: pointer;
 	flex-shrink: 0;
@@ -28,8 +28,6 @@
 	padding-block: 0.5rem;
 	padding-inline: 2.25rem 2.5rem;
 	font-size: 1rem;
-	border-radius: var(--radius-md);
-	background-color: color-mix(in srgb, var(--form-surface-background) 85%, black);
 	flex: 1;
 }
 
@@ -42,7 +40,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: 0.25rem;
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-menu);
 	color: var(--text-primary-muted);
 	cursor: pointer;
 }
@@ -61,7 +59,7 @@
 	justify-content: center;
 	width: 1.75rem;
 	height: 1.75rem;
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-menu);
 	color: var(--text-primary-muted);
 	background-color: transparent;
 	cursor: pointer;

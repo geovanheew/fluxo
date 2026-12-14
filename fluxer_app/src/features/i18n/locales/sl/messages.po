@@ -7908,8 +7908,8 @@ msgstr "Gumbi"
 
 #. Help text under the theme color picker in the setup wizard branding step.
 #: src/features/app/components/setup/SetupBrandingFields.tsx
-msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo."
-msgstr "To barvo uporabljajo gumbi in poudarki po vsej aplikaciji, brskalniki v telefonih pa za orodno vrstico. Ponastavi jo, če želiš obdržati Fluxerjevo indigo barvo."
+msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar."
+msgstr "To barvo uporabljajo gumbi in poudarki po vsej aplikaciji, brskalniki v telefonih pa za orodno vrstico."
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Buttons can trigger context menus on click by passing the onClick event directly to openContextMenu."
@@ -32783,7 +32783,7 @@ msgstr "Znova pošlji e-pošto"
 msgid "Resent"
 msgstr "Poslano znova"
 
-#. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Button that resets the theme color to the default in the setup wizard branding step.
 #. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx

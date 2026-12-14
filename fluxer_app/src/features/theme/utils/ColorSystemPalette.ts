@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import foundry from '@app/features/theme/utils/FoundryTokens.json';
 import {ThemeTypes} from '@fluxer/constants/src/UserConstants';
 
 export interface ColorFamily {
@@ -13,7 +14,7 @@ interface ScaleStop {
 	position?: number;
 }
 
-export interface Scale {
+interface ScaleDefinition {
 	family: string;
 	range: [number, number];
 	curve: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut';
@@ -67,26 +68,67 @@ export const COLOR_FAMILIES: Record<string, ColorFamily> = {
 	brandIcon: {hue: 38, saturation: 92, useSaturationFactor: true},
 };
 
+export type Scale = Array<{name: string} & ColorTone>;
+
+function gradient(scale: ScaleDefinition): Scale {
+	return scale.stops.map(({name}, index) => ({
+		name,
+		family: scale.family,
+		lightness: scaleStopLightness(scale, index),
+	}));
+}
+
+export function rgbToHsl([red, green, blue]: readonly [number, number, number]) {
+	const r = red / 255;
+	const g = green / 255;
+	const b = blue / 255;
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const lightness = (max + min) / 2;
+	const delta = max - min;
+	if (delta === 0) return {hue: 0, saturation: 0, lightness: lightness * 100};
+	const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+	let hue: number;
+	if (max === r) {
+		hue = ((g - b) / delta) % 6;
+	} else if (max === g) {
+		hue = (b - r) / delta + 2;
+	} else {
+		hue = (r - g) / delta + 4;
+	}
+	return {hue: (hue * 60 + 360) % 360, saturation: saturation * 100, lightness: lightness * 100};
+}
+
+type FoundryMode = 'dark' | 'light';
+type FoundryRole = keyof typeof foundry.dark;
+
+export function foundryTone(mode: FoundryMode, role: FoundryRole) {
+	const rgb = Number.parseInt(foundry[mode][role].slice(1), 16);
+	return {...rgbToHsl([rgb >> 16, (rgb >> 8) & 255, rgb & 255]), useSaturationFactor: true};
+}
+
+// Keep these solid. The instance-brand contrast calculation uses the very same stops as the CSS generator.
+function foundrySurfaces(mode: FoundryMode): Scale {
+	const roles: Record<string, FoundryRole> = {
+		'--background-primary': 'surface',
+		'--background-secondary': 'surface-faint',
+		'--background-secondary-lighter': 'dialog-surface',
+		'--background-secondary-alt': 'menu-surface',
+		'--background-tertiary': 'surface-subtle',
+		'--background-channel-header': 'surface-faint',
+		'--guild-list-foreground': 'surface-subtle',
+		'--background-header-secondary': 'surface-muted',
+		'--background-header-primary': 'surface-muted',
+		'--background-textarea': 'surface-muted',
+		'--background-header-primary-hover': 'surface-active',
+	};
+	return Object.entries(roles).map(([name, role]) => ({name, ...foundryTone(mode, role)}));
+}
+
 export const COLOR_SCALES: Record<string, Scale> = {
-	darkSurface: {
-		family: 'neutralDark',
-		range: [5, 24],
-		curve: 'easeOut',
-		stops: [
-			{name: '--background-primary', position: 0},
-			{name: '--background-secondary', position: 0.16},
-			{name: '--background-secondary-lighter', position: 0.22},
-			{name: '--background-secondary-alt', position: 0.28},
-			{name: '--background-tertiary', position: 0.4},
-			{name: '--background-channel-header', position: 0.34},
-			{name: '--guild-list-foreground', position: 0.38},
-			{name: '--background-header-secondary', position: 0.5},
-			{name: '--background-header-primary', position: 0.5},
-			{name: '--background-textarea', position: 0.3},
-			{name: '--background-header-primary-hover', position: 0.85},
-		],
-	},
-	coalSurface: {
+	darkSurface: foundrySurfaces('dark'),
+	lightSurface: foundrySurfaces('light'),
+	coalSurface: gradient({
 		family: 'neutralDark',
 		range: [1, 12],
 		curve: 'easeOut',
@@ -102,8 +144,8 @@ export const COLOR_SCALES: Record<string, Scale> = {
 			{name: '--background-textarea', position: 0.3},
 			{name: '--background-header-primary-hover', position: 0.85},
 		],
-	},
-	darkText: {
+	}),
+	darkText: gradient({
 		family: 'neutralDark',
 		range: [60, 96],
 		curve: 'easeInOut',
@@ -117,41 +159,8 @@ export const COLOR_SCALES: Record<string, Scale> = {
 			{name: '--text-chat', position: 0.82},
 			{name: '--text-primary', position: 1},
 		],
-	},
-	lightSurface: {
-		family: 'neutralLight',
-		range: [86, 98.5],
-		curve: 'easeIn',
-		stops: [
-			{name: '--background-header-primary-hover', position: 0},
-			{name: '--background-header-primary', position: 0.12},
-			{name: '--background-header-secondary', position: 0.2},
-			{name: '--guild-list-foreground', position: 0.35},
-			{name: '--background-tertiary', position: 0.42},
-			{name: '--background-channel-header', position: 0.5},
-			{name: '--background-secondary-alt', position: 0.63},
-			{name: '--background-secondary', position: 0.74},
-			{name: '--background-secondary-lighter', position: 0.83},
-			{name: '--background-textarea', position: 0.88},
-			{name: '--background-primary', position: 1},
-		],
-	},
-	lightText: {
-		family: 'neutralLight',
-		range: [15, 54],
-		curve: 'easeOut',
-		stops: [
-			{name: '--text-primary', position: 0},
-			{name: '--text-chat', position: 0.08},
-			{name: '--text-secondary', position: 0.28},
-			{name: '--text-chat-muted', position: 0.45},
-			{name: '--text-primary-muted', position: 0.45},
-			{name: '--text-tertiary', position: 0.6},
-			{name: '--text-tertiary-secondary', position: 0.75},
-			{name: '--text-tertiary-muted', position: 0.85},
-		],
-	},
-	legacyDarkSurface: {
+	}),
+	legacyDarkSurface: gradient({
 		family: 'legacyDark',
 		range: [5, 26],
 		curve: 'easeOut',
@@ -168,8 +177,8 @@ export const COLOR_SCALES: Record<string, Scale> = {
 			{name: '--background-textarea', position: 0.3},
 			{name: '--background-header-primary-hover', position: 0.85},
 		],
-	},
-	legacyDarkText: {
+	}),
+	legacyDarkText: gradient({
 		family: 'legacyDark',
 		range: [52, 96],
 		curve: 'easeInOut',
@@ -183,7 +192,7 @@ export const COLOR_SCALES: Record<string, Scale> = {
 			{name: '--text-chat', position: 0.82},
 			{name: '--text-primary', position: 1},
 		],
-	},
+	}),
 };
 
 const DARK_BRAND_TINT: BrandTint = {surface: '--background-secondary', rest: 36, hover: 48};
@@ -233,7 +242,7 @@ function clamp01(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
-function applyCurve(curve: Scale['curve'], t: number): number {
+function applyCurve(curve: ScaleDefinition['curve'], t: number): number {
 	switch (curve) {
 		case 'easeIn':
 			return t * t;
@@ -249,7 +258,7 @@ function applyCurve(curve: Scale['curve'], t: number): number {
 	}
 }
 
-export function scaleStopLightness(scale: Scale, index: number): number {
+function scaleStopLightness(scale: ScaleDefinition, index: number): number {
 	const lastIndex = Math.max(scale.stops.length - 1, 1);
 	const stop = scale.stops[index];
 	const position = stop.position !== undefined ? clamp01(stop.position) : index / lastIndex;

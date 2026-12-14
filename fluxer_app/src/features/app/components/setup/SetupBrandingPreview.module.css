@@ -200,7 +200,7 @@
 		radial-gradient(circle at 86% 68%, rgb(213 202 255 / 0.4) 0 0.06rem, transparent 0.07rem),
 		radial-gradient(circle at 34% 82%, rgb(255 255 255 / 0.35) 0 0.05rem, transparent 0.06rem),
 		radial-gradient(circle at 58% 48%, rgb(237 231 255 / 0.3) 0 0.05rem, transparent 0.06rem),
-		linear-gradient(145deg, #05040d 0%, #080616 48%, #0d0a1c 100%);
+		radial-gradient(ellipse at 50% 110%, var(--brand-tint), transparent 70%), var(--background-primary);
 }
 
 .pageBackground.highlighted,
@@ -232,9 +232,9 @@
 	width: calc(512 * var(--u));
 	overflow: hidden;
 	border: calc(1 * var(--u)) solid rgb(255 255 255 / 0.08);
-	border-radius: calc(8 * var(--u));
-	background: var(--background-secondary);
-	box-shadow: 0 calc(20 * var(--u)) calc(64 * var(--u)) calc(-24 * var(--u)) rgb(0 0 0 / 0.7);
+	border-radius: calc(30 * var(--u));
+	background: var(--background-secondary-lighter);
+	box-shadow: 0 calc(20 * var(--u)) calc(64 * var(--u)) calc(-24 * var(--u)) rgb(0 0 0 / 0.32);
 }
 
 .cardSplit {
@@ -322,10 +322,13 @@ span.titlebarWordmark {
 }
 
 .skeletonTitle,
-.skeletonLine,
+.skeletonLine {
+	border-radius: calc(6 * var(--u));
+}
+
 .skeletonInput,
 .skeletonButton {
-	border-radius: calc(6 * var(--u));
+	border-radius: calc(25 * var(--u));
 }
 
 .skeletonTitle {
@@ -344,7 +347,7 @@ span.titlebarWordmark {
 .skeletonInput {
 	height: calc(40 * var(--u));
 	border: calc(1 * var(--u)) solid var(--background-modifier-accent);
-	background: var(--background-tertiary);
+	background: var(--background-textarea);
 }
 
 .skeletonButton {
@@ -360,7 +363,7 @@ span.titlebarWordmark {
 	width: calc(64 * var(--u));
 	height: calc(10 * var(--u));
 	border-radius: calc(5 * var(--u));
-	background: #fff;
+	background: var(--brand-primary-fill);
 }
 
 .phoneFrame {

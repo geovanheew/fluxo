@@ -8,10 +8,11 @@ import {
 	COLOR_FAMILIES,
 	COLOR_SCALES,
 	type ColorFamily,
+	foundryTone,
 	type Scale,
-	scaleStopLightness,
 	THEME_PALETTES,
 } from '@app/features/theme/utils/ColorSystemPalette';
+import foundry from '@app/features/theme/utils/FoundryTokens.json';
 import {ThemeTypes} from '@fluxer/constants/src/UserConstants';
 
 interface TokenDef {
@@ -287,13 +288,188 @@ const LIGHT_CODE_TOKENS: Array<TokenDef> = [
 	},
 	{name: '--ansi-bg-bright-white', value: 'color-mix(in srgb, hsl(0, 0%, 90%) 90%, var(--code-block-bg) 10%)'},
 ];
+// Expose Foundry through existing Fluxer variables so custom CSS and instance branding keep precedence.
+function foundryTokens(mode: 'dark' | 'light'): Array<TokenDef> {
+	const tone = (role: keyof typeof foundry.dark) => foundryTone(mode, role);
+	const danger = tone('red');
+	const text = (weight: number) => `color-mix(in srgb, var(--text-primary) ${weight}%, var(--background-primary))`;
+	return [
+		{name: '--text-primary', ...tone('on-surface')},
+		{name: '--text-chat', value: 'var(--text-primary)'},
+		{name: '--text-secondary', value: text(88)},
+		{name: '--text-chat-muted', value: text(80)},
+		{name: '--text-primary-muted', value: text(80)},
+		{name: '--text-tertiary', value: text(78)},
+		{name: '--text-tertiary-secondary', value: text(72)},
+		{name: '--text-tertiary-muted', value: text(72)},
+		{name: '--brand-primary', ...tone('primary'), instanceOverride: '--instance-brand-primary'},
+		{
+			name: '--brand-secondary',
+			value: 'color-mix(in srgb, var(--brand-primary) 92%, var(--brand-primary-fill))',
+			instanceOverride: '--instance-brand-secondary',
+		},
+		{
+			name: '--brand-primary-foreground',
+			value: 'var(--brand-primary)',
+			instanceOverride: '--instance-brand-primary-foreground',
+		},
+		{name: '--brand-primary-light', value: 'var(--brand-primary)', instanceOverride: '--instance-brand-primary-light'},
+		{name: '--brand-primary-fill', ...tone('on-primary'), instanceOverride: '--instance-brand-primary-fill'},
+		{
+			name: '--brand-primary-light-fill',
+			value: 'var(--brand-primary-fill)',
+			instanceOverride: '--instance-brand-primary-light-fill',
+		},
+		{
+			name: '--text-on-brand-primary',
+			value: 'var(--brand-primary-fill)',
+			instanceOverride: '--instance-text-on-brand-primary',
+		},
+		{
+			name: '--text-on-brand-primary-light',
+			value: 'var(--brand-primary-light-fill)',
+			instanceOverride: '--instance-text-on-brand-primary-light',
+		},
+		{
+			name: '--brand-primary-shade',
+			value: 'var(--brand-primary-fill)',
+			instanceOverride: '--instance-brand-primary-shade',
+		},
+		{name: '--brand-tint', ...tone('secondary-container'), instanceOverride: '--instance-brand-tint'},
+		{
+			name: '--brand-tint-hover',
+			value: 'color-mix(in srgb, var(--brand-tint) 92%, var(--text-on-brand-tint))',
+			instanceOverride: '--instance-brand-tint-hover',
+		},
+		{
+			name: '--text-on-brand-tint',
+			...tone('on-secondary-container'),
+			instanceOverride: '--instance-text-on-brand-tint',
+		},
+		{
+			name: '--brand-tint-border',
+			value: 'var(--brand-primary-foreground)',
+			instanceOverride: '--instance-brand-tint-border',
+		},
+		{name: '--border-control', ...tone('outline')},
+		{name: '--background-inverse', ...tone('inverse-surface')},
+		{name: '--text-on-inverse', ...tone('inverse-on-surface')},
+		{name: '--toast-success-background', ...tone('green')},
+		{name: '--toast-success-text', ...tone('on-green')},
+		{name: '--button-secondary-fill', value: 'var(--background-header-primary)'},
+		{name: '--button-secondary-active-fill', value: 'var(--background-header-primary-hover)'},
+		{name: '--button-secondary-text', value: 'var(--text-secondary)'},
+		{name: '--button-secondary-active-text', value: 'var(--text-primary)'},
+		// Cap lightness so white labels stay readable even at zero saturation.
+		{name: '--button-danger-fill', ...danger, lightness: Math.min(danger.lightness, 46)},
+		{name: '--button-danger-active-fill', value: 'color-mix(in srgb, var(--button-danger-fill) 88%, black)'},
+	];
+}
+
+const CLASSIC_CONTROLS: Array<TokenDef> = [
+	{name: '--brand-primary', family: 'brand', lightness: 55, instanceOverride: '--instance-brand-primary'},
+	{
+		name: '--brand-secondary',
+		family: 'brand',
+		saturation: 60,
+		lightness: 49,
+		instanceOverride: '--instance-brand-secondary',
+	},
+	{
+		name: '--brand-primary-light',
+		family: 'brand',
+		saturation: 100,
+		lightness: 84,
+		instanceOverride: '--instance-brand-primary-light',
+	},
+	{
+		name: '--brand-primary-fill',
+		hue: 0,
+		saturation: 0,
+		lightness: 100,
+		instanceOverride: '--instance-brand-primary-fill',
+	},
+	{
+		name: '--brand-primary-shade',
+		hue: 0,
+		saturation: 0,
+		lightness: 0,
+		instanceOverride: '--instance-brand-primary-shade',
+	},
+	{
+		name: '--brand-primary-foreground',
+		family: 'brand',
+		lightness: 55,
+		instanceOverride: '--instance-brand-primary-foreground',
+	},
+	{
+		name: '--brand-primary-light-fill',
+		hue: 0,
+		saturation: 0,
+		lightness: 100,
+		instanceOverride: '--instance-brand-primary-light-fill',
+	},
+	{
+		name: '--brand-tint',
+		value: brandTintMix(THEME_PALETTES[ThemeTypes.DARK].brandTint, 'rest'),
+		instanceOverride: '--instance-brand-tint',
+	},
+	{
+		name: '--brand-tint-hover',
+		value: brandTintMix(THEME_PALETTES[ThemeTypes.DARK].brandTint, 'hover'),
+		instanceOverride: '--instance-brand-tint-hover',
+	},
+	{name: '--brand-tint-border', value: 'var(--brand-primary)', instanceOverride: '--instance-brand-tint-border'},
+	{
+		name: '--text-on-brand-primary',
+		hue: 0,
+		saturation: 0,
+		lightness: 98,
+		instanceOverride: '--instance-text-on-brand-primary',
+	},
+	{
+		name: '--text-on-brand-primary-light',
+		hue: 0,
+		saturation: 0,
+		lightness: 98,
+		instanceOverride: '--instance-text-on-brand-primary-light',
+	},
+	{
+		name: '--text-on-brand-tint',
+		value: 'var(--text-on-brand-primary)',
+		instanceOverride: '--instance-text-on-brand-tint',
+	},
+	{name: '--button-danger-fill', hue: 359, saturation: 70, useSaturationFactor: true, lightness: 54},
+	{name: '--button-danger-active-fill', hue: 359, saturation: 65, useSaturationFactor: true, lightness: 45},
+	{name: '--border-control', value: 'var(--text-tertiary)'},
+	{name: '--background-inverse', value: 'var(--text-primary)'},
+	{name: '--text-on-inverse', value: 'var(--background-primary)'},
+	{name: '--toast-success-background', value: 'color-mix(in srgb, var(--status-online) 65%, white)'},
+	{name: '--toast-success-text', value: 'var(--background-primary)'},
+];
+
 const CONFIG: Config = {
 	families: COLOR_FAMILIES,
 	scales: COLOR_SCALES,
 	tokens: {
 		root: [
 			{scale: 'darkSurface'},
-			{scale: 'darkText'},
+			...foundryTokens('dark'),
+			{name: '--radius-row', value: foundry.radius.row},
+			{name: '--radius-menu', value: foundry.radius.menu},
+			{name: '--radius-control', value: foundry.radius.control},
+			{name: '--radius-dialog', value: foundry.radius.dialog},
+			{name: '--control-size-sm', value: foundry.control.small},
+			{name: '--control-size-md', value: foundry.control.medium},
+			{name: '--control-size-lg', value: foundry.control.large},
+			{name: '--opacity-disabled', value: foundry.control.disabled},
+			{name: '--motion-loop-arc', value: foundry.motion.arc},
+			{name: '--transition-control', value: `${foundry.motion.effects} ease-out`},
+			{name: '--transition-spatial', value: `${foundry.motion.spatial} ease-out`},
+			{
+				name: '--brand-primary-pressed',
+				value: `color-mix(in srgb, var(--brand-primary) ${BRAND_PRESSED_RATIO}%, var(--brand-primary-shade))`,
+			},
 			{
 				name: '--panel-control-bg',
 				value: `color-mix(
@@ -317,63 +493,6 @@ hsl(258, calc(10% * var(--saturation-factor)), 2%) 10%
 			{name: '--control-button-active-text', value: 'var(--text-primary)'},
 			{name: '--control-button-danger-text', hue: 1, saturation: 77, useSaturationFactor: true, lightness: 60},
 			{name: '--control-button-danger-hover-bg', hue: 1, saturation: 77, useSaturationFactor: true, lightness: 20},
-			{name: '--brand-primary', family: 'brand', lightness: 55, instanceOverride: '--instance-brand-primary'},
-			{
-				name: '--brand-secondary',
-				family: 'brand',
-				saturation: 60,
-				lightness: 49,
-				instanceOverride: '--instance-brand-secondary',
-			},
-			{
-				name: '--brand-primary-light',
-				family: 'brand',
-				saturation: 100,
-				lightness: 84,
-				instanceOverride: '--instance-brand-primary-light',
-			},
-			{
-				name: '--brand-primary-fill',
-				hue: 0,
-				saturation: 0,
-				lightness: 100,
-				instanceOverride: '--instance-brand-primary-fill',
-			},
-			{
-				name: '--brand-primary-shade',
-				hue: 0,
-				saturation: 0,
-				lightness: 0,
-				instanceOverride: '--instance-brand-primary-shade',
-			},
-			{
-				name: '--brand-primary-pressed',
-				value: `color-mix(in srgb, var(--brand-primary) ${BRAND_PRESSED_RATIO}%, var(--brand-primary-shade))`,
-			},
-			{
-				name: '--brand-primary-foreground',
-				family: 'brand',
-				lightness: 55,
-				instanceOverride: '--instance-brand-primary-foreground',
-			},
-			{
-				name: '--brand-primary-light-fill',
-				hue: 0,
-				saturation: 0,
-				lightness: 100,
-				instanceOverride: '--instance-brand-primary-light-fill',
-			},
-			{
-				name: '--brand-tint',
-				value: brandTintMix(THEME_PALETTES[ThemeTypes.DARK].brandTint, 'rest'),
-				instanceOverride: '--instance-brand-tint',
-			},
-			{
-				name: '--brand-tint-hover',
-				value: brandTintMix(THEME_PALETTES[ThemeTypes.DARK].brandTint, 'hover'),
-				instanceOverride: '--instance-brand-tint-hover',
-			},
-			{name: '--brand-tint-border', value: 'var(--brand-primary)', instanceOverride: '--instance-brand-tint-border'},
 			{name: '--status-online', family: 'statusOnline', lightness: 40},
 			{name: '--status-idle', family: 'statusIdle', lightness: 50},
 			{name: '--status-dnd', family: 'statusDnd', lightness: 60},
@@ -387,25 +506,6 @@ hsl(258, calc(10% * var(--saturation-factor)), 2%) 10%
 			{name: '--plutonium-icon', family: 'brandIcon', lightness: 50},
 			{name: '--invite-verified-icon-color', value: 'var(--text-on-brand-primary)'},
 			{name: '--text-link', family: 'link', lightness: 70},
-			{
-				name: '--text-on-brand-primary',
-				hue: 0,
-				saturation: 0,
-				lightness: 98,
-				instanceOverride: '--instance-text-on-brand-primary',
-			},
-			{
-				name: '--text-on-brand-primary-light',
-				hue: 0,
-				saturation: 0,
-				lightness: 98,
-				instanceOverride: '--instance-text-on-brand-primary-light',
-			},
-			{
-				name: '--text-on-brand-tint',
-				value: 'var(--text-on-brand-primary)',
-				instanceOverride: '--instance-text-on-brand-tint',
-			},
 			{name: '--text-on-dark', hue: 0, saturation: 0, lightness: 98},
 			...DARK_CODE_TOKENS,
 			{name: '--text-selection', hue: 198, saturation: 92, useSaturationFactor: true, lightness: 70, alpha: 0.35},
@@ -455,19 +555,7 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 			{name: '--button-primary-fill', hue: 139, saturation: 55, useSaturationFactor: true, lightness: 44},
 			{name: '--button-primary-active-fill', hue: 136, saturation: 60, useSaturationFactor: true, lightness: 38},
 			{name: '--button-primary-text', hue: 0, saturation: 0, lightness: 100},
-			{name: '--button-secondary-fill', hue: 0, saturation: 0, lightness: 100, alpha: 0.1, useSaturationFactor: false},
-			{
-				name: '--button-secondary-active-fill',
-				hue: 0,
-				saturation: 0,
-				lightness: 100,
-				alpha: 0.15,
-				useSaturationFactor: false,
-			},
-			{name: '--button-secondary-text', hue: 0, saturation: 0, lightness: 100},
-			{name: '--button-secondary-active-text', value: 'var(--button-secondary-text)'},
-			{name: '--button-danger-fill', hue: 359, saturation: 70, useSaturationFactor: true, lightness: 54},
-			{name: '--button-danger-active-fill', hue: 359, saturation: 65, useSaturationFactor: true, lightness: 45},
+			{name: '--text-danger', value: 'color-mix(in srgb, var(--button-danger-fill) 35%, var(--text-primary))'},
 			{name: '--button-danger-text', hue: 0, saturation: 0, lightness: 100},
 			{name: '--button-danger-outline-border', value: '1px solid hsl(359, calc(70% * var(--saturation-factor)), 54%)'},
 			{name: '--button-danger-outline-text', hue: 0, saturation: 0, lightness: 100},
@@ -524,7 +612,7 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 		],
 		light: [
 			{scale: 'lightSurface'},
-			{scale: 'lightText'},
+			...foundryTokens('light'),
 			{name: '--panel-control-bg', value: 'color-mix(in srgb, var(--background-secondary) 65%, hsl(0, 0%, 100%) 35%)'},
 			{name: '--panel-control-border', family: 'neutralLight', saturation: 25, lightness: 45, alpha: 0.25},
 			{name: '--panel-control-divider', family: 'neutralLight', saturation: 30, lightness: 35, alpha: 0.2},
@@ -541,10 +629,10 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 			{name: '--control-button-active-text', family: 'neutralLight', lightness: 15},
 			{name: '--control-button-danger-text', hue: 359, saturation: 70, useSaturationFactor: true, lightness: 50},
 			{name: '--control-button-danger-hover-bg', hue: 359, saturation: 70, useSaturationFactor: true, lightness: 95},
-			{name: '--text-link', family: 'link', lightness: 45},
+			{name: '--text-link', family: 'link', lightness: 28},
 			...LIGHT_CODE_TOKENS,
 			{name: '--text-selection', hue: 210, saturation: 90, useSaturationFactor: true, lightness: 50, alpha: 0.2},
-			{name: '--markup-mention-border', family: 'link', lightness: 45, alpha: 0.4},
+			{name: '--markup-mention-border', family: 'link', lightness: 28, alpha: 0.4},
 			{name: '--markup-jump-link-fill', value: 'color-mix(in srgb, var(--text-link) 8%, transparent)'},
 			{name: '--markup-everyone-text', hue: 250, saturation: 70, useSaturationFactor: true, lightness: 45},
 			{
@@ -574,22 +662,6 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 			{name: '--plutonium-text', value: 'var(--text-on-brand-primary)'},
 			{name: '--plutonium-icon', family: 'brandIcon', lightness: 45},
 			{name: '--invite-verified-icon-color', value: 'var(--brand-primary)'},
-			{
-				name: '--brand-tint',
-				value: brandTintMix(THEME_PALETTES[ThemeTypes.LIGHT].brandTint, 'rest'),
-				instanceOverride: '--instance-brand-tint',
-			},
-			{
-				name: '--brand-tint-hover',
-				value: brandTintMix(THEME_PALETTES[ThemeTypes.LIGHT].brandTint, 'hover'),
-				instanceOverride: '--instance-brand-tint-hover',
-			},
-			{
-				name: '--brand-tint-border',
-				value: 'color-mix(in srgb, var(--brand-primary) 45%, transparent 55%)',
-				instanceOverride: '--instance-brand-tint-border',
-			},
-			{name: '--text-on-brand-tint', value: 'var(--brand-primary)', instanceOverride: '--instance-text-on-brand-tint'},
 			{name: '--border-color', family: 'neutralLight', lightness: 40, alpha: 0.15},
 			{name: '--border-color-hover', family: 'neutralLight', lightness: 40, alpha: 0.25},
 			{name: '--border-color-focus', hue: 210, saturation: 90, useSaturationFactor: true, lightness: 50, alpha: 0.4},
@@ -609,10 +681,6 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 			{name: '--alert-caution-color', hue: 358, saturation: 80, useSaturationFactor: true, lightness: 50},
 			{name: '--spoiler-overlay-color', value: 'rgba(0, 0, 0, 0.1)'},
 			{name: '--spoiler-overlay-hover-color', value: 'rgba(0, 0, 0, 0.15)'},
-			{name: '--button-secondary-fill', family: 'neutralLight', saturation: 10, lightness: 10, alpha: 0.1},
-			{name: '--button-secondary-active-fill', family: 'neutralLight', saturation: 10, lightness: 10, alpha: 0.15},
-			{name: '--button-secondary-text', family: 'neutralLight', lightness: 15},
-			{name: '--button-secondary-active-text', family: 'neutralLight', lightness: 10},
 			{name: '--button-ghost-text', family: 'neutralLight', lightness: 20},
 			{name: '--button-inverted-fill', hue: 0, saturation: 0, lightness: 100},
 			{name: '--button-inverted-text', hue: 0, saturation: 0, lightness: 10},
@@ -630,6 +698,8 @@ hsl(245, calc(100% * var(--saturation-factor)), 80%) 40%
 		],
 		coal: [
 			{scale: 'coalSurface'},
+			{scale: 'darkText'},
+			...CLASSIC_CONTROLS,
 			...Object.entries(THEME_PALETTES[ThemeTypes.COAL].surfaceAliases).map(([name, target]) => ({
 				name,
 				value: `var(${target})`,
@@ -690,6 +760,18 @@ hsl(258, calc(10% * var(--saturation-factor)), 0%) 10%
 		darkLegacy: [
 			{scale: 'legacyDarkSurface'},
 			{scale: 'legacyDarkText'},
+			...CLASSIC_CONTROLS,
+			{name: '--button-secondary-fill', hue: 0, saturation: 0, lightness: 100, alpha: 0.1, useSaturationFactor: false},
+			{
+				name: '--button-secondary-active-fill',
+				hue: 0,
+				saturation: 0,
+				lightness: 100,
+				alpha: 0.15,
+				useSaturationFactor: false,
+			},
+			{name: '--button-secondary-text', hue: 0, saturation: 0, lightness: 100},
+			{name: '--button-secondary-active-text', value: 'var(--button-secondary-text)'},
 			{
 				name: '--panel-control-bg',
 				value: `color-mix(
@@ -746,12 +828,7 @@ interface OutputToken {
 }
 
 function buildScaleTokens(scale: Scale): Array<OutputToken> {
-	return scale.stops.map((stop, index) => ({
-		type: 'tone',
-		name: stop.name,
-		family: scale.family,
-		lightness: scaleStopLightness(scale, index),
-	}));
+	return scale.map((stop) => ({type: 'tone', ...stop}));
 }
 
 function expandTokens(defs: Array<TokenDef>, scales: Record<string, Scale>): Array<OutputToken> {
@@ -860,6 +937,13 @@ function generateCSS(
 		renderBlock('.theme-light', lightTokens, cfg.families),
 		renderBlock('.theme-coal', coalTokens, cfg.families),
 		renderBlock('.theme-dark_legacy', darkLegacyTokens, cfg.families),
+		// Older app webviews keep the ease-out timings above.
+		`@supports (transition-timing-function: linear(0, 1)) {
+	:root, .theme-dark {
+		--transition-control: ${foundry.motion.effects} ${foundry.motion.effectsCurve};
+		--transition-spatial: ${foundry.motion.spatial} ${foundry.motion.spatialCurve};
+	}
+}`,
 	];
 	return `/* SPDX-License-Identifier: AGPL-3.0-or-later */\n\n${blocks.join('\n\n')}\n`;
 }

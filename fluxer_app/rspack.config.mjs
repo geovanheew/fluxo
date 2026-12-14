@@ -55,14 +55,7 @@ const BOOT_PRELOAD_CHUNK_GROUPS = ['app-bootstrap'];
 const SIGNED_IN_PRELOAD_CHUNK_GROUPS = ['boot-app'];
 const SIGNED_IN_PRELOADS_ELEMENT_ID = 'fluxer-boot-app-preloads';
 const SIGNED_IN_HINT_STORAGE_KEY = 'fluxer:auth:active-account-key';
-const BOOT_PRELOAD_FONT_FILES = [
-	'FluxerSans/FluxerSans-Regular.woff2',
-	'FluxerSans/FluxerSans-SemiBold.woff2',
-	'FluxerSans/FluxerSans-Bold.woff2',
-	'FluxerSans/FluxerSans-Italic.woff2',
-	'FluxerMono/FluxerMono-Regular.woff2',
-];
-const BOOT_LOW_PRIORITY_FONT_FILES = ['FluxerSans/FluxerSans-Medium.woff2'];
+const BOOT_PRELOAD_FONT_FILES = ['roboto-flex/roboto-flex-latin.woff2', 'FluxerMono/FluxerMono-Regular.woff2'];
 const AUTH_ENTRY_DOCUMENT = 'auth-index.html';
 const ENTRY_STYLESHEET_LINK_PATTERN = /<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]+\.css)"[^>]*>/gu;
 const CSS_URL_PATTERN = /url\(\s*['"]?([^'")]+)/gu;
@@ -453,8 +446,7 @@ function fontPreloadPlugin() {
 			compiler.hooks.thisCompilation.tap('FontPreloadPlugin', (compilation) => {
 				HtmlRspackPlugin.getCompilationHooks(compilation).alterAssetTagGroups.tap('FontPreloadPlugin', (data) => {
 					const fonts = [];
-					const lowPriority = new Set(BOOT_LOW_PRIORITY_FONT_FILES);
-					for (const sourceName of [...BOOT_PRELOAD_FONT_FILES, ...BOOT_LOW_PRIORITY_FONT_FILES]) {
+					for (const sourceName of BOOT_PRELOAD_FONT_FILES) {
 						const asset = compilation
 							.getAssets()
 							.find((candidate) => String(candidate.info.sourceFilename ?? '').endsWith(sourceName));
@@ -470,7 +462,6 @@ function fontPreloadPlugin() {
 								type: 'font/woff2',
 								crossorigin: '',
 								href: `${data.publicPath}${asset.name}`,
-								...(lowPriority.has(sourceName) ? {fetchpriority: 'low'} : {}),
 							},
 						});
 					}

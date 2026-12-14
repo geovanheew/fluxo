@@ -7,15 +7,15 @@
 	gap: 0.75rem;
 	padding: 1rem;
 	text-align: start;
-	transition: none;
+	transition: background-color var(--transition-control);
 	appearance: none;
 	outline: none;
 	-webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.menuItem:hover {
-		background-color: var(--background-secondary-alt);
+	.menuItem:not(.disabled):hover {
+		background-color: var(--background-header-primary-hover);
 	}
 
 	.menuItem:not(.disabled):not(.danger):active {
@@ -32,12 +32,18 @@
 }
 
 .menuItem.danger:not(.disabled) {
-	color: hsl(350, calc(90% * var(--saturation-factor)), 65%);
+	color: var(--text-danger);
 }
 
 .menuItem.disabled {
 	cursor: not-allowed;
-	opacity: 0.5;
+	opacity: var(--opacity-disabled);
+}
+
+.menuItem:focus-visible {
+	outline: 0.125rem solid var(--focus-primary);
+	outline-offset: -0.25rem;
+	border-radius: var(--radius-row);
 }
 
 .menuItem.pressed {
@@ -58,6 +64,8 @@
 }
 
 .label {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	flex: 1;
 	font-weight: 500;
 	font-size: 1rem;
@@ -78,9 +86,9 @@
 	width: 1.25rem;
 	align-items: center;
 	justify-content: center;
-	border-radius: 0.1875rem;
-	border: 0.125rem solid var(--background-header-secondary);
-	transition: none;
+	border-radius: var(--radius-sm);
+	border: 0.125rem solid var(--border-control);
+	transition: background-color var(--transition-control);
 }
 
 .checkbox.checked {
@@ -95,6 +103,7 @@
 }
 
 .radioContainer {
+	order: 1;
 	display: flex;
 	height: 1.25rem;
 	width: 1.25rem;
@@ -110,8 +119,8 @@
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	border: 0.125rem solid var(--background-header-secondary);
-	transition: none;
+	border: 0.125rem solid var(--border-control);
+	transition: background-color var(--transition-control);
 }
 
 .radio.radioSelected {
@@ -126,6 +135,8 @@
 }
 
 .labelColumn {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	display: flex;
 	flex-direction: column;
 	flex: 1;
@@ -141,8 +152,7 @@
 	margin-inline-start: 1rem;
 	margin-inline-end: 1rem;
 	height: 0.0625rem;
-	background-color: var(--background-header-secondary);
-	opacity: 0.3;
+	background-color: var(--background-modifier-accent);
 }
 
 .sliderContainer {
@@ -160,8 +170,8 @@
 
 .groupContainer {
 	overflow: hidden;
-	border-radius: 0.75rem;
-	background-color: var(--background-secondary-alt);
+	border-radius: var(--radius-control);
+	background-color: var(--background-tertiary);
 }
 
 .groupSpacer {

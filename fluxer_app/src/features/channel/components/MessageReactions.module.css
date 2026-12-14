@@ -12,7 +12,7 @@
 
 .reactionContainer {
 	position: relative;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 }
 
 .uniformRows .reactionContainer {
@@ -26,21 +26,21 @@
 
 .reactionButton {
 	appearance: none;
-	background: var(--background-secondary);
+	background: var(--background-header-primary);
 	border: 0.0625rem solid transparent;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 	cursor: pointer;
 	padding: 0;
 	transition:
-		background-color 0.1s ease,
-		border-color 0.1s ease;
-	color: var(--text-tertiary);
+		background-color var(--transition-control),
+		border-color var(--transition-control);
+	color: var(--text-primary);
 }
 
 :global(:where(html.window-focused, html.unfocused-fully-interactive):not(.window-focus-activation-guard))
 	.reactionButton:hover,
 .reactionButton[data-context-menu-open] {
-	background-color: var(--background-modifier-hover);
+	background-color: var(--background-header-primary-hover);
 	border-color: var(--background-modifier-accent);
 }
 
@@ -61,7 +61,7 @@
 .reactionInner {
 	display: flex;
 	align-items: center;
-	padding: 0.125rem 0.375rem;
+	padding: 0.125rem 0.5rem;
 }
 
 .emoji {
@@ -76,7 +76,8 @@
 }
 
 .countWrapper {
-	color: var(--text-tertiary);
+	color: inherit;
+	font-variant-numeric: tabular-nums;
 	font-weight: 600;
 	min-width: 0.75rem;
 	line-height: 1;
@@ -89,70 +90,14 @@
 	-webkit-user-select: none;
 }
 
-.reactionMe .countWrapper {
-	color: var(--text-on-brand-tint);
-}
-
-:global(.theme-light) .reactionButton {
-	background-color: color-mix(in srgb, var(--brand-primary-light) 6%, var(--background-secondary) 94%);
-	border-color: color-mix(in srgb, var(--brand-primary-light) 10%, var(--background-secondary) 90%);
-	color: var(--text-primary);
-}
-
-:global(.theme-light:where(.window-focused, .unfocused-fully-interactive):not(.window-focus-activation-guard))
-	.reactionButton:hover,
-:global(.theme-light) .reactionButton[data-context-menu-open] {
-	background-color: color-mix(in srgb, var(--brand-primary-light) 8%, var(--background-secondary) 92%);
-	border-color: color-mix(in srgb, var(--brand-primary) 12%, var(--background-secondary) 88%);
-}
-
-:global(.theme-light) .reactionMe .reactionButton {
-	background-color: var(--brand-tint);
-	border-color: var(--brand-tint-border);
-	color: var(--text-on-brand-tint);
-}
-
-:global(.theme-light:where(.window-focused, .unfocused-fully-interactive):not(.window-focus-activation-guard))
-	.reactionMe
-	.reactionButton:hover,
-:global(.theme-light) .reactionMe .reactionButton[data-context-menu-open] {
-	background-color: var(--brand-tint-hover);
-	border-color: var(--brand-primary-foreground);
-}
-
-:global(.theme-light) .reactionMe .countWrapper {
-	color: var(--text-on-brand-tint);
-}
-
 .reactionContainerDisabled {
 	cursor: not-allowed;
-	opacity: 0.5;
+	opacity: var(--opacity-disabled);
 }
 
-.reactionButtonDisabled,
-.reactionButtonDisabled:hover {
+.reactionButtonDisabled {
 	pointer-events: none;
 	cursor: not-allowed;
-	background-color: color-mix(in srgb, var(--background-primary) 82%, var(--background-modifier-accent) 18%);
-	border-color: var(--background-modifier-accent);
-}
-
-.reactionMe .reactionButtonDisabled,
-.reactionMe .reactionButtonDisabled:hover {
-	background-color: var(--brand-tint);
-	border-color: var(--brand-tint-border);
-}
-
-:global(.theme-light) .reactionButtonDisabled,
-:global(.theme-light) .reactionButtonDisabled:hover {
-	background-color: color-mix(in srgb, var(--background-primary) 88%, var(--brand-primary-light) 12%);
-	border-color: color-mix(in srgb, var(--brand-primary-light) 24%, var(--background-primary) 76%);
-}
-
-:global(.theme-light) .reactionMe .reactionButtonDisabled,
-:global(.theme-light) .reactionMe .reactionButtonDisabled:hover {
-	background-color: var(--brand-tint);
-	border-color: var(--brand-tint-border);
 }
 
 .reactionPickerButton {
@@ -161,18 +106,18 @@
 	justify-content: center;
 	height: auto;
 	padding: 0.25rem 0.375rem;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 	background: transparent;
 	border: none;
 	color: var(--text-tertiary);
 	cursor: pointer;
 	transition:
-		background-color 0.1s ease,
-		color 0.1s ease;
+		background-color var(--transition-control),
+		color var(--transition-control);
 }
 
 .reactionPickerButton:hover,
 .reactionPickerButtonActive {
-	background-color: var(--background-modifier-hover);
+	background-color: var(--background-header-primary-hover);
 	color: var(--text-primary);
 }

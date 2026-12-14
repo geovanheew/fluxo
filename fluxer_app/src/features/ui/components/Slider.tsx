@@ -113,11 +113,13 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 			},
 			[baseMax, baseMin, markerState.sortedMarkers, normalizeValue, usesEquidistantScale],
 		);
-		const indicatorStyle = useMemo(() => {
-			if (visualPercent === undefined) return fillStyles;
-			return orientation === 'vertical'
-				? {...fillStyles, height: `${visualPercent}%`}
-				: {...fillStyles, width: `${visualPercent}%`};
+		// Keep the indicator in flow in both orientations. The remaining space is the inactive track.
+		const indicatorStyle = useMemo<React.CSSProperties>(() => {
+			const style: React.CSSProperties = {position: 'relative', ...fillStyles};
+			if (visualPercent !== undefined) {
+				style[orientation === 'vertical' ? 'height' : 'width'] = `${visualPercent}%`;
+			}
+			return style;
 		}, [fillStyles, orientation, visualPercent]);
 		const thumbStyle = useMemo(() => {
 			if (visualPercent === undefined) return undefined;
@@ -162,6 +164,12 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 			},
 			[asValueChanges, controlledValue, onValueChange],
 		);
+		const handleMarkerClick = (marker: number) => {
+			if (disabled) return;
+			commitControlledValue(marker);
+			if (asValueChanges) onValueChange?.(marker);
+			thumbInputRef.current?.focus({preventScroll: true});
+		};
 		const handleBaseValueChange = useCallback(
 			(newValue: number | ReadonlyArray<number>, eventDetails: BaseSlider.Root.ChangeEventDetails) => {
 				commitControlledValue(resolveBaseValue(newValue, eventDetails.reason));
@@ -273,10 +281,11 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 				data-flx="ui.slider.base-slider.root"
 			>
 				{hasMarks ? (
-					<div className={styles.marks} aria-hidden="true" data-flx="ui.slider.marks">
+					<div className={styles.marks} data-flx="ui.slider.marks">
 						{markerState.markerPositions.map((position, i) => {
 							const markerValue = markerState.sortedMarkers[i];
 							const renderedValue = onMarkerRender ? onMarkerRender(markerValue) : markerValue;
+							if (renderedValue == null) return null;
 							const isFactoryDefaultValue = markerValue === factoryDefaultValue;
 							return (
 								<div
@@ -290,10 +299,19 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 									style={{insetInlineStart: `${position}%`}}
 									data-flx="ui.slider.mark"
 								>
-									<div className={styles.markValue} data-flx="ui.slider.mark-value">
-										{renderedValue}
-									</div>
-									{renderedValue != null ? <div className={styles.markDash} data-flx="ui.slider.mark-dash" /> : null}
+									{renderedValue !== '' && (
+										<button
+											type="button"
+											tabIndex={-1}
+											disabled={disabled}
+											className={styles.markValue}
+											onClick={() => handleMarkerClick(markerValue)}
+											data-flx="ui.slider.mark-value"
+										>
+											{renderedValue}
+										</button>
+									)}
+									<span className={styles.markDash} aria-hidden="true" data-flx="ui.slider.mark-dash" />
 								</div>
 							);
 						})}

@@ -10,8 +10,8 @@
 	padding: 0.4375rem 0.75rem;
 	box-sizing: border-box;
 	border: 0.0625rem solid var(--background-modifier-accent);
-	border-radius: 0.5rem;
-	background-color: var(--form-surface-background);
+	border-radius: var(--radius-control);
+	background-color: var(--button-secondary-fill);
 	color: var(--button-secondary-text);
 	cursor: pointer;
 	font-family: inherit;
@@ -32,9 +32,8 @@
 
 :global(:where(html.window-focused, html.unfocused-fully-interactive):not(.window-focus-activation-guard))
 	.methodChoiceLink:hover {
-	background-color: color-mix(in srgb, var(--form-surface-background) 94%, var(--text-primary) 6%);
-	border-color: color-mix(in srgb, var(--background-modifier-accent) 88%, var(--text-tertiary) 12%);
-	color: var(--button-secondary-text);
+	background-color: var(--button-secondary-active-fill);
+	color: var(--button-secondary-active-text);
 }
 
 :global(.theme-light:where(.window-focused, .unfocused-fully-interactive):not(.window-focus-activation-guard))

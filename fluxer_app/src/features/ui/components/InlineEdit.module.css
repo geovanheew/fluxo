@@ -37,17 +37,19 @@
 	align-items: center;
 	min-width: 0;
 	padding: 0.25rem 0.5rem;
-	border-radius: 0.25rem;
+	border-radius: var(--radius-row);
 	box-sizing: border-box;
 	border: 0.0625rem solid transparent;
 	background-color: transparent;
-	transition: background-color 0.1s ease;
+	transition:
+		background-color var(--transition-control),
+		border-color var(--transition-control);
 	max-width: 100%;
 	width: 100%;
 }
 
 .idleButton:hover .wrapper {
-	background-color: var(--background-secondary);
+	background-color: var(--background-tertiary);
 }
 
 .placeholder .wrapper {
@@ -55,7 +57,8 @@
 }
 
 .container:has(.editable) .wrapper {
-	background-color: var(--background-tertiary);
+	background-color: var(--background-textarea);
+	border-color: var(--focus-primary);
 }
 
 .affix {
@@ -69,7 +72,14 @@
 	flex-shrink: 1;
 }
 
+.idleButton .text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .editable {
+	overflow-x: auto;
+	scrollbar-width: none;
 	padding: 0;
 	margin: 0;
 	outline: none;
@@ -85,5 +95,5 @@
 
 .error {
 	font-size: 0.75rem;
-	color: var(--status-danger);
+	color: var(--text-danger);
 }

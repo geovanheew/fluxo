@@ -241,6 +241,7 @@ export function MediaVerticalVolumeControl({
 						step={1}
 						value={sliderValue}
 						orientation="vertical"
+						mini
 						ariaLabel={i18n._(VOLUME_DESCRIPTOR)}
 						ariaValueText={formatRoundedPercentage(getFormattingLocale(), volumePercent)}
 						onValueChange={handleSliderValueChange}

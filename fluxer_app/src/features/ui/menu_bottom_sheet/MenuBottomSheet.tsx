@@ -289,6 +289,7 @@ const MenuSliderItem: React.FC<{item: MenuSliderType; isLast: boolean}> = observ
 					{item.label}
 				</span>
 				<Slider
+					ariaLabel={item.label}
 					defaultValue={item.value}
 					factoryDefaultValue={item.factoryDefaultValue ?? item.value}
 					minValue={item.minValue}

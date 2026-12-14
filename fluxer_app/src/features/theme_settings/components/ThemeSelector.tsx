@@ -4,6 +4,7 @@ import {THEME_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptor
 import {isKeyboardActivationKey} from '@app/features/input/utils/KeyboardUtils';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import Theme from '@app/features/theme/state/Theme';
+import foundry from '@app/features/theme/utils/FoundryTokens.json';
 import {ThemeButton} from '@app/features/theme_settings/components/ThemeButton';
 import styles from '@app/features/theme_settings/components/ThemeSelector.module.css';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
@@ -85,7 +86,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(({value, onC
 				{
 					type: ThemeTypes.DARK,
 					label: i18n._(DARK_THEME_DESCRIPTOR),
-					backgroundColor: 'hsl(258, calc(10% * var(--saturation-factor)), 12.04%)',
+					backgroundColor: foundry.dark['dialog-surface'],
 					isLight: false,
 					icon: null,
 					tooltip: i18n._(USE_DARK_THEME_DESCRIPTOR),
@@ -109,7 +110,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(({value, onC
 				{
 					type: ThemeTypes.LIGHT,
 					label: i18n._(LIGHT_THEME_DESCRIPTOR),
-					backgroundColor: 'hsl(220, 10%, 98.5%)',
+					backgroundColor: foundry.light.surface,
 					isLight: true,
 					icon: null,
 					tooltip: i18n._(USE_LIGHT_THEME_DESCRIPTOR),
@@ -117,9 +118,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(({value, onC
 				{
 					type: ThemeTypes.SYSTEM,
 					label: i18n._(SYSTEM_THEME_DESCRIPTOR),
-					backgroundColor: systemPrefersDark
-						? 'hsl(258, calc(10% * var(--saturation-factor)), 5%)'
-						: 'hsl(220, 10%, 98.5%)',
+					backgroundColor: systemPrefersDark ? foundry.dark.surface : foundry.light.surface,
 					isLight: !systemPrefersDark,
 					icon: (
 						<ArrowsCounterClockwiseIcon

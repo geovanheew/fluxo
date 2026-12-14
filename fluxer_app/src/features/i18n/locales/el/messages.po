@@ -7910,8 +7910,8 @@ msgstr "Κουμπιά"
 
 #. Help text under the theme color picker in the setup wizard branding step.
 #: src/features/app/components/setup/SetupBrandingFields.tsx
-msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo."
-msgstr "Τα κουμπιά και οι επισημάνσεις σε όλη την εφαρμογή χρησιμοποιούν αυτό το χρώμα, και τα προγράμματα περιήγησης στα κινητά το χρησιμοποιούν για τη γραμμή εργαλείων τους. Κάντε επαναφορά για να κρατήσετε το λουλακί του Fluxer."
+msgid "Buttons and highlights across the app use this color, and phone browsers use it for their toolbar."
+msgstr "Τα κουμπιά και οι επισημάνσεις σε όλη την εφαρμογή χρησιμοποιούν αυτό το χρώμα, και τα προγράμματα περιήγησης στα κινητά το χρησιμοποιούν για τη γραμμή εργαλείων τους."
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Buttons can trigger context menus on click by passing the onClick event directly to openContextMenu."
@@ -32785,7 +32785,7 @@ msgstr "Επανάληψη αποστολής email"
 msgid "Resent"
 msgstr "Εστάλη ξανά"
 
-#. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Button that resets the theme color to the default in the setup wizard branding step.
 #. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx

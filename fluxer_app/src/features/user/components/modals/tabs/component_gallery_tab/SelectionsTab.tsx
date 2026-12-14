@@ -11,6 +11,7 @@ import {Combobox} from '@app/features/ui/components/form/FormCombobox';
 import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {Slider} from '@app/features/ui/components/Slider';
 import {RadioGroup, type RadioOption} from '@app/features/ui/radio_group/RadioGroup';
+import {SegmentedTabs} from '@app/features/ui/segmented_tabs/SegmentedTabs';
 import {SubsectionTitle} from '@app/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabSubsectionTitle';
 import styles from '@app/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.module.css';
 import {DARK_MODE_DESCRIPTOR} from '@app/features/user/utils/UserMessageDescriptors';
@@ -18,6 +19,7 @@ import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
+import {useId} from 'react';
 
 const CHOOSE_AN_OPTION_DESCRIPTOR = msg({
 	message: 'Choose an option',
@@ -152,6 +154,13 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 		sliderValue5,
 	}) => {
 		const {i18n} = useLingui();
+		const id = useId();
+		const sizes = [
+			{value: 'size-sm', label: i18n._(SMALL_DESCRIPTOR)},
+			{value: 'size-md', label: i18n._(MEDIUM_DESCRIPTOR)},
+			{value: 'size-lg', label: i18n._(LARGE_DESCRIPTOR)},
+			{value: 'size-xl', label: i18n._(EXTRA_LARGE_DESCRIPTOR)},
+		];
 		return (
 			<SettingsTabContainer data-flx="user.component-gallery-tab.selections-tab.settings-tab-container">
 				<SettingsTabContent data-flx="user.component-gallery-tab.selections-tab.settings-tab-content">
@@ -181,15 +190,19 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								onChange={(value) => {
 									setSelectValue2(value);
 								}}
-								options={[
-									{value: 'size-sm', label: i18n._(SMALL_DESCRIPTOR)},
-									{value: 'size-md', label: i18n._(MEDIUM_DESCRIPTOR)},
-									{value: 'size-lg', label: i18n._(LARGE_DESCRIPTOR)},
-									{value: 'size-xl', label: i18n._(EXTRA_LARGE_DESCRIPTOR)},
-								]}
+								options={sizes}
 								data-flx="user.component-gallery-tab.selections-tab.select--2"
 							/>
 						</div>
+						<SegmentedTabs
+							semantics="radio"
+							ariaLabel={i18n._(SIZE_SELECTION_DESCRIPTOR)}
+							tabs={sizes.map(({value, label}) => ({id: value, label}))}
+							selectedTab={selectValue2}
+							onTabChange={setSelectValue2}
+							className={styles.sizes}
+							data-flx="user.component-gallery-tab.selections-tab.sizes"
+						/>
 						<div className={styles.gridSingle} data-flx="user.component-gallery-tab.selections-tab.grid-single">
 							<Combobox
 								label={i18n._(DISABLED_SELECT_DESCRIPTOR)}
@@ -329,7 +342,10 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 						}
 						data-flx="user.component-gallery-tab.selections-tab.settings-tab-section--5"
 					>
-						<SubsectionTitle data-flx="user.component-gallery-tab.selections-tab.subsection-title--3">
+						<SubsectionTitle
+							id={`${id}-slider1`}
+							data-flx="user.component-gallery-tab.selections-tab.subsection-title--3"
+						>
 							<Trans>Standard slider with markers</Trans>
 						</SubsectionTitle>
 						<div className={styles.sliderRow} data-flx="user.component-gallery-tab.selections-tab.slider-row">
@@ -338,6 +354,8 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								data-flx="user.component-gallery-tab.selections-tab.slider-container"
 							>
 								<Slider
+									ariaLabelledBy={`${id}-slider1`}
+									showResetButton
 									defaultValue={sliderValue}
 									factoryDefaultValue={42}
 									minValue={0}
@@ -353,7 +371,10 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								{sliderValue}%
 							</div>
 						</div>
-						<SubsectionTitle data-flx="user.component-gallery-tab.selections-tab.subsection-title--4">
+						<SubsectionTitle
+							id={`${id}-slider2`}
+							data-flx="user.component-gallery-tab.selections-tab.subsection-title--4"
+						>
 							<Trans>Slider with fewer markers</Trans>
 						</SubsectionTitle>
 						<div className={styles.sliderRow} data-flx="user.component-gallery-tab.selections-tab.slider-row--2">
@@ -362,6 +383,7 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								data-flx="user.component-gallery-tab.selections-tab.slider-container--2"
 							>
 								<Slider
+									ariaLabelledBy={`${id}-slider2`}
 									defaultValue={sliderValue2}
 									factoryDefaultValue={75}
 									minValue={0}
@@ -377,7 +399,10 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								{sliderValue2}%
 							</div>
 						</div>
-						<SubsectionTitle data-flx="user.component-gallery-tab.selections-tab.subsection-title--5">
+						<SubsectionTitle
+							id={`${id}-slider3`}
+							data-flx="user.component-gallery-tab.selections-tab.subsection-title--5"
+						>
 							<Trans>Slider with step values</Trans>
 						</SubsectionTitle>
 						<p
@@ -392,6 +417,7 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								data-flx="user.component-gallery-tab.selections-tab.slider-container--3"
 							>
 								<Slider
+									ariaLabelledBy={`${id}-slider3`}
 									defaultValue={sliderValue3}
 									factoryDefaultValue={50}
 									minValue={0}
@@ -408,7 +434,10 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								{sliderValue3}%
 							</div>
 						</div>
-						<SubsectionTitle data-flx="user.component-gallery-tab.selections-tab.subsection-title--6">
+						<SubsectionTitle
+							id={`${id}-slider4`}
+							data-flx="user.component-gallery-tab.selections-tab.subsection-title--6"
+						>
 							<Trans>Markers below slider</Trans>
 						</SubsectionTitle>
 						<p
@@ -423,6 +452,7 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								data-flx="user.component-gallery-tab.selections-tab.slider-container--4"
 							>
 								<Slider
+									ariaLabelledBy={`${id}-slider4`}
 									defaultValue={sliderValue4}
 									factoryDefaultValue={75}
 									minValue={0}
@@ -439,7 +469,10 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								{sliderValue4}%
 							</div>
 						</div>
-						<SubsectionTitle data-flx="user.component-gallery-tab.selections-tab.subsection-title--7">
+						<SubsectionTitle
+							id={`${id}-slider5`}
+							data-flx="user.component-gallery-tab.selections-tab.subsection-title--7"
+						>
 							<Trans>Disabled slider</Trans>
 						</SubsectionTitle>
 						<div className={styles.sliderRow} data-flx="user.component-gallery-tab.selections-tab.slider-row--5">
@@ -448,6 +481,7 @@ export const SelectionsTab: React.FC<SelectionsTabProps> = observer(
 								data-flx="user.component-gallery-tab.selections-tab.slider-container--5"
 							>
 								<Slider
+									ariaLabelledBy={`${id}-slider5`}
 									defaultValue={sliderValue5}
 									factoryDefaultValue={60}
 									minValue={0}

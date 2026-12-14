@@ -20,10 +20,9 @@
 
 .privacyMark {
 	align-items: center;
-	background: #5865f2;
-	border-radius: 62.4375rem;
-	box-shadow: 0 1.125rem 3.25rem rgb(88 101 242 / 32%);
-	color: #fff;
+	background: var(--brand-primary);
+	border-radius: 50%;
+	color: var(--brand-primary-fill);
 	display: flex;
 	height: 5.5rem;
 	justify-content: center;
@@ -36,14 +35,13 @@
 }
 
 .statusPill {
-	background: var(--background-secondary);
-	border: 0.0625rem solid var(--background-modifier-accent);
-	border-radius: var(--radius-sm);
-	color: var(--text-primary);
+	background: var(--background-header-primary);
+	border-radius: var(--radius-menu);
+	color: var(--text-secondary);
 	font-size: 0.875rem;
 	font-weight: 600;
 	line-height: 1.25rem;
-	padding: var(--spacing-2) var(--spacing-3);
+	padding: var(--spacing-1) var(--spacing-3);
 }
 
 .headline {

@@ -268,21 +268,24 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 					)}
 					{renderedInput}
 					{isPasswordType && (
-						<button
-							type="button"
-							className={styles.passwordToggle}
-							tabIndex={-1}
-							onMouseDown={(event) => event.preventDefault()}
-							onClick={handlePasswordToggle}
-							aria-label={passwordToggleLabel}
-							data-flx="ui.form.input.input-content.password-toggle.button"
-						>
-							{showPassword ? (
-								<EyeSlashIcon size={18} weight="fill" data-flx="ui.form.input.input-content.eye-slash-icon" />
-							) : (
-								<EyeIcon size={18} weight="fill" data-flx="ui.form.input.input-content.eye-icon" />
-							)}
-						</button>
+						<FocusRing offset={-2} data-flx="ui.form.input.password-toggle.focus-ring">
+							<button
+								type="button"
+								className={styles.passwordToggle}
+								disabled={disabled}
+								aria-controls={inputId}
+								onMouseDown={(event) => event.preventDefault()}
+								onClick={handlePasswordToggle}
+								aria-label={passwordToggleLabel}
+								data-flx="ui.form.input.input-content.password-toggle.button"
+							>
+								{showPassword ? (
+									<EyeSlashIcon size={18} weight="fill" data-flx="ui.form.input.input-content.eye-slash-icon" />
+								) : (
+									<EyeIcon size={18} weight="fill" data-flx="ui.form.input.input-content.eye-icon" />
+								)}
+							</button>
+						</FocusRing>
 					)}
 					{!isPasswordType && rightIcon && (
 						<div className={styles.rightIcon} data-flx="ui.form.input.input-content.right-icon">
@@ -303,6 +306,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 				renderedInput,
 				isPasswordType,
 				handlePasswordToggle,
+				disabled,
+				inputId,
 				passwordToggleLabel,
 				showPassword,
 				rightIcon,

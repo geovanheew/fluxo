@@ -2,6 +2,7 @@
 
 import styles from '@app/features/ui/action_menu/MenuItem.module.css';
 import {Slider} from '@app/features/ui/components/Slider';
+import {getHorizontalTabNavigationDirection} from '@app/features/ui/tabs/TabKeyboardNavigation';
 import {formatRoundedPercentage} from '@app/features/ui/utils/PercentageFormatting';
 import {getFormattingLocale} from '@app/features/user/utils/LocaleUtils';
 import {ContextMenu as BaseContextMenu} from '@base-ui/react/context-menu';
@@ -38,26 +39,19 @@ export const MenuItemSlider = React.forwardRef<HTMLDivElement, MenuItemSliderPro
 			},
 			[onChange],
 		);
-		const handleValueCommit = useCallback(
-			(newValue: number) => {
-				onChange?.(newValue);
-			},
-			[onChange],
-		);
 		const stopPropagation = useCallback((e: React.SyntheticEvent) => {
 			e.stopPropagation();
 		}, []);
 		const handleKeyDown = useCallback(
 			(event: React.KeyboardEvent<HTMLDivElement>) => {
-				if (disabled) return;
+				if (disabled || event.target !== event.currentTarget) return;
 				const current = localValueRef.current;
 				let next: number;
 				switch (event.key) {
 					case 'ArrowRight':
-						next = current + step;
-						break;
 					case 'ArrowLeft':
-						next = current - step;
+						next =
+							current + (getHorizontalTabNavigationDirection(event.key, event.currentTarget) === 'next' ? step : -step);
 						break;
 					case 'PageUp':
 						next = current + step * 10;
@@ -89,13 +83,7 @@ export const MenuItemSlider = React.forwardRef<HTMLDivElement, MenuItemSliderPro
 				disabled={disabled}
 				closeOnClick={false}
 				label={label}
-				role="slider"
-				aria-label={label}
-				aria-valuemin={minValue}
-				aria-valuemax={maxValue}
-				aria-valuenow={localValue}
-				aria-valuetext={formattedValue}
-				aria-orientation="horizontal"
+				aria-label={`${label} ${formattedValue}`}
 				onKeyDown={handleKeyDown}
 				data-flx="ui.action-menu.menu-item-slider.slider-item"
 			>
@@ -118,13 +106,14 @@ export const MenuItemSlider = React.forwardRef<HTMLDivElement, MenuItemSliderPro
 					</div>
 					<div className={styles.sliderContainer} data-flx="ui.action-menu.menu-item-slider.slider-container">
 						<Slider
+							ariaLabel={label}
+							ariaValueText={formattedValue}
 							defaultValue={localValue}
 							factoryDefaultValue={100}
 							minValue={minValue}
 							maxValue={maxValue}
 							disabled={disabled}
-							onValueChange={handleValueCommit}
-							asValueChanges={handleValueChange}
+							onValueChange={handleValueChange}
 							mini={true}
 							value={localValue}
 							step={step}

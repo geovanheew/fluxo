@@ -1,0 +1,61 @@
+{
+	"dark": {
+		"primary": "#ceff4b",
+		"on-primary": "#243300",
+		"secondary-container": "#35492a",
+		"on-secondary-container": "#d5e8bd",
+		"surface": "#131410",
+		"surface-faint": "#1b1c17",
+		"dialog-surface": "#20211b",
+		"menu-surface": "#25271f",
+		"surface-subtle": "#292b23",
+		"surface-muted": "#34372d",
+		"surface-active": "#3f4237",
+		"on-surface": "#e3e3e3",
+		"inverse-surface": "#e3e3e3",
+		"inverse-on-surface": "#303030",
+		"green": "#32e475",
+		"on-green": "#00381f",
+		"outline": "#8e918f",
+		"red": "#e61444"
+	},
+	"light": {
+		"primary": "#465e00",
+		"on-primary": "#ffffff",
+		"secondary-container": "#d5e8bd",
+		"on-secondary-container": "#35492a",
+		"surface": "#ffffff",
+		"surface-faint": "#f6f8f0",
+		"dialog-surface": "#edf0e6",
+		"menu-surface": "#e4e9dc",
+		"surface-subtle": "#dbe2d2",
+		"surface-muted": "#d1dbc5",
+		"surface-active": "#c7d2b8",
+		"on-surface": "#1f1f1f",
+		"inverse-surface": "#303030",
+		"inverse-on-surface": "#f2f2f2",
+		"green": "#32e475",
+		"on-green": "#00381f",
+		"outline": "#646c59",
+		"red": "#e61444"
+	},
+	"radius": {
+		"row": "0.625rem",
+		"menu": "1.25rem",
+		"control": "1.5625rem",
+		"dialog": "1.875rem"
+	},
+	"control": {
+		"small": "2.25rem",
+		"medium": "2.75rem",
+		"large": "3rem",
+		"disabled": "0.45"
+	},
+	"motion": {
+		"effects": "190ms",
+		"effectsCurve": "linear(0,0.1273,0.3492,0.5517,0.7056,0.8128,0.8837,0.929,0.9572,0.9745,0.9849,0.9912,0.9949,0.997,0.9983,0.999,0.9994,0.9997,0.9998,1)",
+		"spatial": "400ms",
+		"spatialCurve": "linear(0,0.039,0.1348,0.2608,0.3975,0.5313,0.6534,0.7589,0.8458,0.9141,0.9653,1.0015,1.0251,1.0388,1.045,1.0458,1.0429,1.0379,1.0319,1.0256,1.0196,1.0142,1.0096,1.0059,1.0031,1.001,0.9995,0.9986,0.9981,0.9979,0.9979,0.9981,0.9983,0.9986,0.9989,0.9992,0.9994,0.9996,0.9998,0.9999,1)",
+		"arc": "6s"
+	}
+}

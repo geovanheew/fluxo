@@ -5,6 +5,7 @@ import type {SetupBrandingAssetKind} from '@app/features/app/components/setup/Se
 import {PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 import {getLocaleDirection} from '@app/features/i18n/utils/LocaleDirection';
 import {contrastRatio, getInstanceBrandVariables} from '@app/features/theme/utils/InstanceBrandColors';
+import {FluxerIconMark} from '@app/features/ui/components/icons/FluxerIconMark';
 import {FluxerWordmark} from '@app/features/ui/components/icons/FluxerWordmark';
 import {SegmentedTabs} from '@app/features/ui/segmented_tabs/SegmentedTabs';
 import FluxerLogoAsset from '@app/media/images/fluxer-logo-color.svg?react';
@@ -106,7 +107,6 @@ interface ResolvedPreviewBrand {
 	host: string;
 }
 
-const DEFAULT_ACCENT = '#4641d9';
 const TOOLBAR_LIGHT_TEXT = [0xf2, 0xf2, 0xf5] as const;
 const TOOLBAR_DARK_TEXT = [0x18, 0x17, 0x1f] as const;
 
@@ -124,7 +124,7 @@ function resolvePreviewBrand(draft: BrandingPreviewDraft): ResolvedPreviewBrand 
 	const productName = draft.productName.trim() || PRODUCT_NAME;
 	const usesDefaultName = productName === PRODUCT_NAME;
 	const logoUrl = sources.logo ?? sources.icon ?? sources.symbol;
-	const accentVariables = getInstanceBrandVariables(draft.themeColor ?? DEFAULT_ACCENT, 'dark', 1);
+	const accentVariables = draft.themeColor === null ? null : getInstanceBrandVariables(draft.themeColor, 'dark', 1);
 	return {
 		productName,
 		usesDefaultName,
@@ -245,8 +245,13 @@ function PreviewLogo({brand, className}: {brand: ResolvedPreviewBrand; className
 	}
 	if (brand.showBundledLogo) {
 		return (
-			<FluxerLogoAsset
+			<FluxerIconMark
 				className={className}
+				style={
+					brand.accent && brand.textOnAccent
+						? ({'--brand-primary': brand.accent, '--brand-primary-fill': brand.textOnAccent} as React.CSSProperties)
+						: undefined
+				}
 				aria-hidden="true"
 				data-flx="app.setup.setup-branding-preview.preview-logo.fluxer-logo-asset"
 			/>

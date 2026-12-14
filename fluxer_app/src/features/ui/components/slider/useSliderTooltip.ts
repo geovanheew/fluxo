@@ -9,7 +9,7 @@ import {
 	type MotionAnimation,
 	TOOLTIP_MOTION,
 } from '@app/features/ui/utils/ReducedMotionAnimation';
-import {arrow, autoUpdate, computePosition, flip, offset, shift} from '@floating-ui/react-dom';
+import {autoUpdate, computePosition, flip, offset, shift} from '@floating-ui/react-dom';
 import type React from 'react';
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 
@@ -18,8 +18,6 @@ const logger = new Logger('Slider');
 interface SliderTooltipPosition {
 	x: number;
 	y: number;
-	arrowX: number;
-	arrowY: number;
 	isReady: boolean;
 }
 
@@ -34,14 +32,11 @@ interface UseSliderTooltipOptions {
 const initialTooltipPosition: SliderTooltipPosition = {
 	x: 0,
 	y: 0,
-	arrowX: 0,
-	arrowY: 0,
 	isReady: false,
 };
 
 export interface SliderTooltipController {
 	tooltipRef: React.RefObject<HTMLDivElement | null>;
-	arrowRef: React.RefObject<HTMLDivElement | null>;
 	tooltipPortalRoot: HTMLElement | undefined;
 	tooltipMotion: MotionAnimation;
 	tooltipPosition: SliderTooltipPosition;
@@ -56,7 +51,6 @@ export function useSliderTooltip({
 	portalRoot,
 }: UseSliderTooltipOptions): SliderTooltipController {
 	const tooltipRef = useRef<HTMLDivElement>(null);
-	const arrowRef = useRef<HTMLDivElement>(null);
 	const cleanupRef = useRef<(() => void) | null>(null);
 	const isCalculatingRef = useRef(false);
 	const rafRef = useRef<number | null>(null);
@@ -103,13 +97,8 @@ export function useSliderTooltip({
 			});
 			const overflowBoundary = getFullscreenOverflowBoundary(target);
 			const boundaryOptions = overflowBoundary ? {boundary: overflowBoundary} : undefined;
-			const middleware = [
-				offset(8),
-				flip(boundaryOptions),
-				shift({padding: 8, ...boundaryOptions}),
-				arrow({element: arrowRef}),
-			];
-			const {x, y, middlewareData} = await computePosition(target, tooltip, {
+			const middleware = [offset(4), flip(boundaryOptions), shift({padding: 8, ...boundaryOptions})];
+			const {x, y} = await computePosition(target, tooltip, {
 				placement: 'top',
 				strategy: 'fixed',
 				middleware,
@@ -121,8 +110,6 @@ export function useSliderTooltip({
 			setTooltipPosition({
 				x: appZoomLayoutPx(x),
 				y: appZoomLayoutPx(y),
-				arrowX: appZoomLayoutPx(middlewareData.arrow?.x ?? 0),
-				arrowY: middlewareData.arrow?.y ?? 0,
 				isReady: true,
 			});
 		} catch (error) {
@@ -171,7 +158,6 @@ export function useSliderTooltip({
 	}, [value, showTooltip, updateTooltipPosition]);
 	return {
 		tooltipRef,
-		arrowRef,
 		tooltipPortalRoot,
 		tooltipMotion,
 		tooltipPosition,

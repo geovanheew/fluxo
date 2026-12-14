@@ -13,7 +13,7 @@
 
 .container {
 	cursor: pointer;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-row);
 	padding: 0.5rem;
 }
 
@@ -21,8 +21,8 @@
 	background-color: var(--background-modifier-hover);
 }
 
-.selected {
-	background-color: var(--background-modifier-hover);
+.container.selected {
+	background-color: var(--background-header-primary-hover);
 }
 
 .content {

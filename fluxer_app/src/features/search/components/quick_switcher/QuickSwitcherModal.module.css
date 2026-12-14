@@ -8,7 +8,7 @@
 	border: none;
 	background: transparent;
 	text-align: start;
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-row);
 	padding: 0 0.5rem;
 	cursor: pointer;
 	color: var(--qs-text-primary, var(--text-primary));
@@ -244,9 +244,9 @@
 	max-width: 36rem;
 	height: min(27rem, 70svh);
 	overflow: hidden;
-	border-radius: 0.75rem;
+	border-radius: var(--radius-dialog);
 	border: 0.0625rem solid var(--background-header-secondary);
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 	box-shadow: var(--shadow-xl);
 }
 
@@ -261,16 +261,11 @@
 }
 
 .inputBackground {
-	background-color: var(--background-primary);
-}
-
-:global(html.theme-coal) .inputBackground,
-:global(html.theme-light) .inputBackground {
-	background-color: var(--background-secondary);
+	background-color: var(--background-textarea);
 }
 
 .scrollerContainer {
-	--scrollbar-track-bg: var(--background-secondary);
+	--scrollbar-track-bg: var(--background-secondary-lighter);
 }
 
 :global(html.theme-coal) .scrollerContainer {
@@ -317,7 +312,7 @@
 
 .footer {
 	flex-shrink: 0;
-	background-color: var(--background-secondary);
+	background-color: var(--background-secondary-lighter);
 	border-top: 0.0625rem solid var(--background-modifier-accent);
 	padding: 0.5rem 0.75rem;
 	font-size: 0.6875rem;

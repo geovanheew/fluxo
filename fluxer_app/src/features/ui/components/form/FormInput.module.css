@@ -1,18 +1,20 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 .input {
+	--form-surface-background: var(--background-textarea);
 	width: 100%;
 	resize: none;
 	appearance: none;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-control);
 	border: 0.0625rem solid var(--background-modifier-accent);
 	padding: 0.625rem 1rem;
 	font-size: 0.875rem;
 	line-height: 1.25rem;
 	color: var(--text-primary);
-	transition-property: color, background-color, border-color;
-	transition-duration: 150ms;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		color var(--transition-control),
+		background-color var(--transition-control),
+		border-color var(--transition-control);
 }
 
 .input::placeholder {
@@ -20,7 +22,7 @@
 }
 
 .input.minHeight {
-	min-height: 2.75rem;
+	min-height: var(--control-size-md);
 }
 
 .input.hasRightElement {
@@ -32,14 +34,22 @@
 }
 
 .input.focusable:focus-within {
-	border-color: var(--background-modifier-accent-focus);
+	border-color: var(--focus-primary);
+	background-color: var(--background-header-primary-hover);
+}
+
+.input:disabled {
+	background-color: var(--background-secondary);
+	color: var(--text-primary-muted);
+	cursor: not-allowed;
 }
 
 .input.error {
-	border-color: var(--status-danger);
+	border-color: var(--text-danger);
 }
 
 .fieldset {
+	min-width: 0;
 	margin: 0;
 	display: flex;
 	flex-direction: column;
@@ -65,7 +75,7 @@
 	margin: 0;
 	display: block;
 	padding: 0;
-	font-weight: 500;
+	font-weight: 600;
 	font-size: 0.875rem;
 	line-height: 1.25rem;
 	color: var(--text-primary);
@@ -78,9 +88,10 @@
 }
 
 .errorText {
+	overflow-wrap: anywhere;
 	font-size: 0.875rem;
 	line-height: 1.25rem;
-	color: color-mix(in srgb, var(--status-danger) 78%, var(--text-primary) 22%);
+	color: var(--text-danger);
 }
 
 .inputContainer {
@@ -132,16 +143,22 @@
 	top: 50%;
 	inset-inline-end: 0.75rem;
 	transform: translateY(-50%);
-	border-radius: 0.25rem;
+	border-radius: var(--radius-full);
 	padding: 0.375rem;
 	color: var(--text-tertiary);
-	transition-property: color, background-color, border-color;
-	transition-duration: 150ms;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		color var(--transition-control),
+		background-color var(--transition-control),
+		border-color var(--transition-control);
 	cursor: pointer;
 }
 
-.passwordToggle:hover {
+.passwordToggle:disabled {
+	cursor: not-allowed;
+	opacity: var(--opacity-disabled);
+}
+
+.passwordToggle:enabled:hover {
 	background-color: var(--background-modifier-hover);
 	color: var(--text-primary);
 }
@@ -160,22 +177,25 @@
 	display: flex;
 	min-width: 0;
 	max-width: 100%;
-	border-radius: 0.5rem;
+	border-radius: var(--radius-menu);
 	border: 0.0625rem solid var(--background-modifier-accent);
-	transition-property: color, background-color, border-color;
-	transition-duration: 150ms;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		color var(--transition-control),
+		background-color var(--transition-control),
+		border-color var(--transition-control);
 }
 
 .textareaWrapper.focusable:focus-within {
-	border-color: var(--background-modifier-accent-focus);
+	border-color: var(--focus-primary);
+	background-color: var(--background-header-primary-hover);
 }
 
 .textareaWrapper.error {
-	border-color: var(--status-danger);
+	border-color: var(--text-danger);
 }
 
 textarea.input {
+	border-radius: var(--radius-menu);
 	min-width: 0;
 	max-width: 100%;
 	overflow-x: hidden;

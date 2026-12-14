@@ -2,33 +2,29 @@
 
 import {SettingsTabContainer, SettingsTabContent} from '@app/features/app/components/dialogs/shared/SettingsTabLayout';
 import {StatusSlate} from '@app/features/app/components/dialogs/shared/StatusSlate';
+import {COPY_LINK_DESCRIPTOR, SETTINGS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {Accordion} from '@app/features/ui/accordion/Accordion';
-import {CheckboxItem, SubMenu as MenuItemSubmenu} from '@app/features/ui/action_menu/ContextMenu';
-import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
-import {MenuGroups} from '@app/features/ui/action_menu/MenuGroups';
-import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
-import {MenuItemRadio} from '@app/features/ui/action_menu/MenuItemRadio';
-import {MenuItemSlider} from '@app/features/ui/action_menu/MenuItemSlider';
+import {DataMenuRenderer} from '@app/features/ui/action_menu/DataMenuRenderer';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
+import {MenuBottomSheet, type MenuGroupType} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
 import type {RadioOption} from '@app/features/ui/radio_group/RadioGroup';
+import {isMobileExperienceEnabled} from '@app/features/ui/utils/MobileExperience';
 import {ButtonsTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab';
-import {InputsTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab';
+import {
+	InputsTab,
+	PRIMARY_ACCENT,
+	SECONDARY_ACCENT,
+} from '@app/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab';
 import {IndicatorsTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab';
 import {MarkdownTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab';
 import {OverlaysTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/OverlaysTab';
 import {SelectionsTab} from '@app/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab';
+import {DELETE_DESCRIPTOR} from '@app/features/user/components/settings_utils/section_registry/SharedDescriptors';
 import {MORE_ACTIONS_DESCRIPTOR} from '@app/features/user/utils/UserMessageDescriptors';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {
-	GearIcon,
-	LinkSimpleIcon,
-	PlayIcon,
-	PlusIcon,
-	ShareFatIcon,
-	TrashIcon,
-	WarningCircleIcon,
-} from '@phosphor-icons/react';
+import {GearIcon, LinkSimpleIcon, ShareFatIcon, TrashIcon, WarningCircleIcon} from '@phosphor-icons/react';
+import {observer, useLocalObservable} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useState} from 'react';
 
@@ -43,6 +39,125 @@ const EDITABLE_TEXT_DESCRIPTOR = msg({
 const OPACITY_DESCRIPTOR = msg({
 	message: 'Opacity',
 	comment: 'Short label in the index. Keep it concise.',
+});
+
+const SHARE_DESCRIPTOR = msg({message: 'Share', comment: 'Menu action in the component gallery.'});
+const DUPLICATE_DESCRIPTOR = msg({message: 'Duplicate', comment: 'Menu action in the component gallery.'});
+const ARCHIVE_DESCRIPTOR = msg({message: 'Archive', comment: 'Menu action in the component gallery.'});
+const EXTRA_OPTION_DESCRIPTOR = msg({
+	message: 'Enable extra option',
+	comment: 'Sample checkbox in the component gallery menu.',
+});
+const BETA_FEATURE_DESCRIPTOR = msg({
+	message: 'Enable beta feature',
+	comment: 'Sample checkbox in the component gallery menu.',
+});
+
+function useGalleryMenuState() {
+	return useLocalObservable(() => ({
+		extra: true,
+		beta: false,
+		mode: 'Mode A',
+		opacity: 42,
+		setExtra(checked: boolean) {
+			this.extra = checked;
+		},
+		setBeta(checked: boolean) {
+			this.beta = checked;
+		},
+		setMode(mode: string) {
+			this.mode = mode;
+		},
+		setOpacity(value: number) {
+			this.opacity = Math.round(value);
+		},
+	}));
+}
+
+interface GalleryMenuProps {
+	state: ReturnType<typeof useGalleryMenuState>;
+	onClose: () => void;
+	sheetOpen?: boolean;
+}
+
+const GalleryMenu = observer(({state, onClose, sheetOpen}: GalleryMenuProps) => {
+	const {i18n} = useLingui();
+	const groups: Array<MenuGroupType> = [
+		{
+			items: [
+				{
+					label: i18n._(SETTINGS_DESCRIPTOR),
+					icon: <GearIcon size={16} data-flx="user.component-gallery-tab.menu.settings" />,
+					onClick: onClose,
+				},
+				{
+					label: i18n._(SHARE_DESCRIPTOR),
+					icon: <ShareFatIcon size={16} data-flx="user.component-gallery-tab.menu.share" />,
+					onClick: onClose,
+				},
+				{
+					label: i18n._(COPY_LINK_DESCRIPTOR),
+					icon: <LinkSimpleIcon size={16} weight="bold" data-flx="user.component-gallery-tab.menu.copy" />,
+					onClick: onClose,
+				},
+			],
+		},
+		{
+			items: [
+				{label: i18n._(EXTRA_OPTION_DESCRIPTOR), checked: state.extra, onChange: state.setExtra},
+				{label: i18n._(BETA_FEATURE_DESCRIPTOR), checked: state.beta, onChange: state.setBeta},
+			],
+		},
+		{
+			items: ['Mode A', 'Mode B', 'Mode C'].map((label) => ({
+				label,
+				selected: state.mode === label,
+				onSelect: () => state.setMode(label),
+			})),
+		},
+		{
+			items: [
+				{
+					label: i18n._(OPACITY_DESCRIPTOR),
+					value: state.opacity,
+					minValue: 0,
+					maxValue: 100,
+					onChange: state.setOpacity,
+					onFormat: (value) => `${value}%`,
+				},
+			],
+		},
+		{
+			items: [
+				{
+					label: i18n._(MORE_ACTIONS_DESCRIPTOR),
+					items: [
+						{label: i18n._(DUPLICATE_DESCRIPTOR), onClick: onClose},
+						{label: i18n._(ARCHIVE_DESCRIPTOR), onClick: onClose},
+					],
+				},
+				{
+					label: i18n._(DELETE_DESCRIPTOR),
+					icon: <TrashIcon size={16} data-flx="user.component-gallery-tab.menu.delete" />,
+					danger: true,
+					onClick: onClose,
+				},
+			],
+		},
+	];
+	return sheetOpen === undefined ? (
+		<DataMenuRenderer groups={groups} data-flx="user.component-gallery-tab.menu.desktop" />
+	) : (
+		<MenuBottomSheet
+			isOpen={sheetOpen}
+			onClose={onClose}
+			title={i18n._(MORE_ACTIONS_DESCRIPTOR)}
+			groups={groups}
+			fitContent
+			showCloseButton
+			data-flx="user.component-gallery-tab.menu.sheet"
+		/>
+	);
 });
 
 interface GalleryAccordionSectionProps {
@@ -72,22 +187,20 @@ const GalleryAccordionSection: React.FC<GalleryAccordionSectionProps> = ({
 		</Accordion>
 	);
 };
-const ComponentGalleryTab: React.FC = () => {
+const ComponentGalleryTab: React.FC = observer(() => {
 	const {i18n} = useLingui();
 	const [primarySwitch, setPrimarySwitch] = useState(true);
 	const [dangerSwitch, setDangerSwitch] = useState(false);
 	const [selectValue, setSelectValue] = useState('opt1');
 	const [selectValue2, setSelectValue2] = useState('size-md');
-	const [sliderValue, setSliderValue] = useState(42);
+	const menu = useGalleryMenuState();
+	const [sheetOpen, setSheetOpen] = useState(false);
 	const [sliderValue2, setSliderValue2] = useState(75);
 	const [sliderValue3, setSliderValue3] = useState(50);
 	const [sliderValue4, setSliderValue4] = useState(75);
 	const sliderValue5 = 60;
-	const [color, setColor] = useState(0x3b82f6);
-	const [color2, setColor2] = useState(0xff5733);
-	const [radioValue, setRadioValue] = useState<'a' | 'b' | 'c'>('a');
-	const [checkOne, setCheckOne] = useState(true);
-	const [checkTwo, setCheckTwo] = useState(false);
+	const [color, setColor] = useState(PRIMARY_ACCENT);
+	const [color2, setColor2] = useState(SECONDARY_ACCENT);
 	const [checkboxChecked, setCheckboxChecked] = useState(false);
 	const [checkboxChecked2, setCheckboxChecked2] = useState(true);
 	const [radioGroupValue, setRadioGroupValue] = useState<string>('option1');
@@ -110,134 +223,16 @@ const ComponentGalleryTab: React.FC = () => {
 	];
 	const openContextMenu = useCallback(
 		(event: React.MouseEvent<HTMLElement>) => {
+			if (isMobileExperienceEnabled()) {
+				event.preventDefault();
+				setSheetOpen(true);
+				return;
+			}
 			ContextMenuCommands.openFromEvent(event, ({onClose}) => (
-				<MenuGroups data-flx="user.component-gallery-tab.open-context-menu.menu-groups">
-					<MenuGroup data-flx="user.component-gallery-tab.open-context-menu.menu-group">
-						<MenuItem
-							icon={<GearIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.gear-icon" />}
-							onClick={() => onClose()}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item.close"
-						>
-							<Trans>Settings</Trans>
-						</MenuItem>
-						<MenuItem
-							icon={<ShareFatIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.share-fat-icon" />}
-							onClick={() => onClose()}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item.close--2"
-						>
-							<Trans>Share</Trans>
-						</MenuItem>
-						<MenuItem
-							icon={
-								<LinkSimpleIcon
-									size={16}
-									weight="bold"
-									data-flx="user.component-gallery-tab.open-context-menu.link-simple-icon"
-								/>
-							}
-							onClick={() => onClose()}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item.close--3"
-						>
-							<Trans>Copy link</Trans>
-						</MenuItem>
-					</MenuGroup>
-					<MenuGroup data-flx="user.component-gallery-tab.open-context-menu.menu-group--2">
-						<CheckboxItem
-							icon={
-								<PlusIcon size={16} weight="bold" data-flx="user.component-gallery-tab.open-context-menu.plus-icon" />
-							}
-							checked={checkOne}
-							onCheckedChange={setCheckOne}
-							data-flx="user.component-gallery-tab.open-context-menu.checkbox-item"
-						>
-							<Trans>Enable extra option</Trans>
-						</CheckboxItem>
-						<CheckboxItem
-							icon={
-								<PlusIcon
-									size={16}
-									weight="bold"
-									data-flx="user.component-gallery-tab.open-context-menu.plus-icon--2"
-								/>
-							}
-							checked={checkTwo}
-							onCheckedChange={setCheckTwo}
-							data-flx="user.component-gallery-tab.open-context-menu.checkbox-item--2"
-						>
-							<Trans>Enable beta feature</Trans>
-						</CheckboxItem>
-					</MenuGroup>
-					<MenuGroup data-flx="user.component-gallery-tab.open-context-menu.menu-group--3">
-						<MenuItemRadio
-							icon={<PlayIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.play-icon" />}
-							selected={radioValue === 'a'}
-							onSelect={() => setRadioValue('a')}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item-radio.set-radio-value"
-						>
-							Mode A
-						</MenuItemRadio>
-						<MenuItemRadio
-							icon={<PlayIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.play-icon--2" />}
-							selected={radioValue === 'b'}
-							onSelect={() => setRadioValue('b')}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item-radio.set-radio-value--2"
-						>
-							Mode B
-						</MenuItemRadio>
-						<MenuItemRadio
-							icon={<PlayIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.play-icon--3" />}
-							selected={radioValue === 'c'}
-							onSelect={() => setRadioValue('c')}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item-radio.set-radio-value--3"
-						>
-							Mode C
-						</MenuItemRadio>
-					</MenuGroup>
-					<MenuGroup data-flx="user.component-gallery-tab.open-context-menu.menu-group--4">
-						<MenuItemSlider
-							label={i18n._(OPACITY_DESCRIPTOR)}
-							value={sliderValue}
-							minValue={0}
-							maxValue={100}
-							onChange={(v: number) => setSliderValue(Math.round(v))}
-							onFormat={(v: number) => `${Math.round(v)}%`}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item-slider.set-slider-value"
-						/>
-					</MenuGroup>
-					<MenuGroup data-flx="user.component-gallery-tab.open-context-menu.menu-group--5">
-						<MenuItemSubmenu
-							label={i18n._(MORE_ACTIONS_DESCRIPTOR)}
-							render={() => (
-								<>
-									<MenuItem
-										onClick={() => onClose()}
-										data-flx="user.component-gallery-tab.open-context-menu.menu-item.close--4"
-									>
-										<Trans>Duplicate</Trans>
-									</MenuItem>
-									<MenuItem
-										onClick={() => onClose()}
-										data-flx="user.component-gallery-tab.open-context-menu.menu-item.close--5"
-									>
-										<Trans>Archive</Trans>
-									</MenuItem>
-								</>
-							)}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item-submenu"
-						/>
-						<MenuItem
-							icon={<TrashIcon size={16} data-flx="user.component-gallery-tab.open-context-menu.trash-icon" />}
-							danger
-							onClick={() => onClose()}
-							data-flx="user.component-gallery-tab.open-context-menu.menu-item.close--6"
-						>
-							<Trans>Delete</Trans>
-						</MenuItem>
-					</MenuGroup>
-				</MenuGroups>
+				<GalleryMenu state={menu} onClose={onClose} data-flx="user.component-gallery-tab.context-menu" />
 			));
 		},
-		[checkOne, checkTwo, radioValue, sliderValue, i18n],
+		[menu],
 	);
 	return (
 		<SettingsTabContainer data-flx="user.component-gallery-tab.settings-tab-container">
@@ -304,8 +299,8 @@ const ComponentGalleryTab: React.FC = () => {
 						radioGroupValue={radioGroupValue}
 						setRadioGroupValue={setRadioGroupValue}
 						radioOptions={radioOptions}
-						sliderValue={sliderValue}
-						setSliderValue={setSliderValue}
+						sliderValue={menu.opacity}
+						setSliderValue={menu.setOpacity}
 						sliderValue2={sliderValue2}
 						setSliderValue2={setSliderValue2}
 						sliderValue3={sliderValue3}
@@ -362,8 +357,16 @@ const ComponentGalleryTab: React.FC = () => {
 					<MarkdownTab data-flx="user.component-gallery-tab.markdown-tab" />
 				</GalleryAccordionSection>
 			</SettingsTabContent>
+			{isMobileExperienceEnabled() && (
+				<GalleryMenu
+					state={menu}
+					onClose={() => setSheetOpen(false)}
+					sheetOpen={sheetOpen}
+					data-flx="user.component-gallery-tab.mobile-menu"
+				/>
+			)}
 		</SettingsTabContainer>
 	);
-};
+});
 
 export default ComponentGalleryTab;

@@ -18,6 +18,7 @@ import {useMergeRefs} from '@app/features/app/hooks/useMergeRefs';
 import {getLocaleDirection} from '@app/features/i18n/utils/LocaleDirection';
 import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import {int2hex} from '@app/features/theme/utils/ColorUtils';
+import foundry from '@app/features/theme/utils/FoundryTokens.json';
 import {contrastRatio, resolveThemeSurface} from '@app/features/theme/utils/InstanceBrandColors';
 import {Button} from '@app/features/ui/button/Button';
 import {ColorPickerField} from '@app/features/ui/components/form/ColorPickerField';
@@ -37,11 +38,11 @@ import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
-export const DEFAULT_THEME_COLOR = 0x4641d9;
+export const DEFAULT_THEME_COLOR = Number.parseInt(foundry.dark.primary.slice(1), 16);
 
 const THEME_COLOR_PRESETS: ReadonlyArray<{value: number; name: MessageDescriptor}> = [
 	{
-		value: DEFAULT_THEME_COLOR,
+		value: 0x4641d9,
 		name: msg({
 			message: 'Indigo',
 			comment:
@@ -135,8 +136,7 @@ const THEME_COLOR_LABEL_DESCRIPTOR = msg({
 	comment: 'Label for the theme color picker in the setup wizard.',
 });
 const THEME_COLOR_HELP_DESCRIPTOR = msg({
-	message:
-		"Buttons and highlights across the app use this color, and phone browsers use it for their toolbar. Reset it to keep Fluxer's indigo.",
+	message: 'Buttons and highlights across the app use this color, and phone browsers use it for their toolbar.',
 	comment: 'Help text under the theme color picker in the setup wizard branding step.',
 });
 const THEME_COLOR_PRESETS_DESCRIPTOR = msg({
@@ -145,7 +145,7 @@ const THEME_COLOR_PRESETS_DESCRIPTOR = msg({
 });
 const RESET_COLOR_DESCRIPTOR = msg({
 	message: 'Reset',
-	comment: 'Button that resets the theme color to the default indigo in the setup wizard branding step.',
+	comment: 'Button that resets the theme color to the default in the setup wizard branding step.',
 });
 const COLOR_DARK_TEXT_DESCRIPTOR = msg({
 	message: 'Buttons in this color get dark text so the text stays readable.',
@@ -197,14 +197,14 @@ interface ThemeColorSectionProps {
 const ThemeColorSection = observer(({themeColor, disabled, onChange, targetHandlers}: ThemeColorSectionProps) => {
 	const {i18n} = useLingui();
 	const value = themeColor ?? DEFAULT_THEME_COLOR;
-	const notes = useMemo(() => themeColorNotes(value), [value]);
+	const notes = useMemo(() => (themeColor === null ? [] : themeColorNotes(themeColor)), [themeColor]);
 	const presetsRef = useRef<HTMLDivElement>(null);
 	const selectedIndex = THEME_COLOR_PRESETS.findIndex((preset) => preset.value === value);
 	const focusIndex = Math.max(selectedIndex, 0);
 	const rtl = getLocaleDirection(i18n.locale) === 'rtl';
 	const selectPreset = (index: number) => {
 		const preset = THEME_COLOR_PRESETS[index].value;
-		onChange(preset === DEFAULT_THEME_COLOR ? null : preset);
+		onChange(preset);
 	};
 	const handlePresetKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
 		let direction = getTabNavigationDirection(event.key, 'both');

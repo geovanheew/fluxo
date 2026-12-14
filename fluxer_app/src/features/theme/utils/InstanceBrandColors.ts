@@ -5,7 +5,7 @@ import {
 	COLOR_SCALES,
 	type ColorTone,
 	getThemePalette,
-	scaleStopLightness,
+	rgbToHsl,
 } from '@app/features/theme/utils/ColorSystemPalette';
 
 export const INSTANCE_BRAND_VARIABLES = [
@@ -66,27 +66,6 @@ function parseHexColor(value: string): Rgb | null {
 		Number.parseInt(digits.slice(2, 4), 16),
 		Number.parseInt(digits.slice(4, 6), 16),
 	];
-}
-
-function rgbToHsl([red, green, blue]: Rgb): Hsl {
-	const r = red / 255;
-	const g = green / 255;
-	const b = blue / 255;
-	const max = Math.max(r, g, b);
-	const min = Math.min(r, g, b);
-	const lightness = (max + min) / 2;
-	const delta = max - min;
-	if (delta === 0) return {hue: 0, saturation: 0, lightness: lightness * 100};
-	const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-	let hue: number;
-	if (max === r) {
-		hue = ((g - b) / delta) % 6;
-	} else if (max === g) {
-		hue = (b - r) / delta + 2;
-	} else {
-		hue = (r - g) / delta + 4;
-	}
-	return {hue: (hue * 60 + 360) % 360, saturation: saturation * 100, lightness: lightness * 100};
 }
 
 function hueSectorComponents(h: number, chroma: number, x: number): Rgb {
@@ -156,9 +135,9 @@ export function resolveThemeSurface(theme: string, name: string, saturationFacto
 	const palette = getThemePalette(theme);
 	const scale = COLOR_SCALES[palette.surfaceScale];
 	const target = palette.surfaceAliases[name] ?? name;
-	const index = scale.stops.findIndex((stop) => stop.name === target);
-	if (index === -1) throw new Error(`${target} is not a stop of ${palette.surfaceScale}`);
-	return resolveTone({family: scale.family, lightness: scaleStopLightness(scale, index)}, saturationFactor);
+	const tone = scale.find((stop) => stop.name === target);
+	if (!tone) throw new Error(`${target} is not a stop of ${palette.surfaceScale}`);
+	return resolveTone(tone, saturationFactor);
 }
 
 function resolveThemeSurfaces(theme: string, saturationFactor: number): Array<Rgb> {
@@ -166,9 +145,7 @@ function resolveThemeSurfaces(theme: string, saturationFactor: number): Array<Rg
 	const scale = COLOR_SCALES[palette.surfaceScale];
 	const overlay = resolveTone(palette.selectedOverlay, saturationFactor);
 	const overlayPercent = (palette.selectedOverlay.alpha ?? 1) * 100;
-	const stops = scale.stops.map((_, index) =>
-		resolveTone({family: scale.family, lightness: scaleStopLightness(scale, index)}, saturationFactor),
-	);
+	const stops = scale.map((tone) => resolveTone(tone, saturationFactor));
 	return [...stops, ...stops.map((stop) => mixRgb(overlay, stop, overlayPercent))];
 }
 
