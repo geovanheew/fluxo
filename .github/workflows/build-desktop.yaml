@@ -414,8 +414,7 @@ jobs:
           --step create_portable_zip_windows
 
       - name: Package Windows app with Velopack
-        if: matrix.platform == 'windows'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        if: false
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step package_app_windows_velopack
