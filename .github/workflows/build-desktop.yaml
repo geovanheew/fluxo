@@ -415,6 +415,7 @@ jobs:
 
       - name: Package Windows Installer with Velopack (Unsigned)
         if: matrix.platform == 'windows'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         shell: pwsh
         run: |
           $unpackedDir = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Directory -Recurse -Filter "win-unpacked" | Where-Object { $_.FullName -notmatch "node_modules" } | Select-Object -First 1
@@ -426,6 +427,17 @@ jobs:
           $icoFile = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "*.ico" | Where-Object { $_.FullName -notmatch "node_modules" } | Select-Object -First 1
           $outDir = "${{ github.workspace }}/velopack_out"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          # Adiciona o diretorio de tools do .NET ao PATH da sessao atual e garante o vpk
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          if (-not (Get-Command "vpk" -ErrorAction SilentlyContinue)) {
+            $localVpk = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "vpk.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($localVpk) {
+              $env:PATH += ";$($localVpk.DirectoryName)"
+            } else {
+              dotnet tool update -g vpk
+            }
+          }
 
           $vpkArgs = @(
             "pack",
