@@ -29,7 +29,7 @@ on:
           - unchanged
           - compatible
           - raise
-        default: unchanged
+        default: raise
 
 permissions:
   contents: write
@@ -419,36 +419,34 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step package_app_windows_velopack
 
-      - name: Prepare artifacts (Windows)
+      - name: Prepare portable artifact (Windows without Azure Signing)
         if: runner.os == 'Windows'
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step prepare_artifacts_windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "portable_release" | Out-Null
+          $zips = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "*.zip" | Where-Object { $_.FullName -notmatch "node_modules" }
+          if (-not $zips) {
+            Write-Error "Nenhum arquivo .zip portatil encontrado!"
+            exit 1
+          }
+          foreach ($z in $zips) {
+            Copy-Item $z.FullName -Destination "portable_release/" -Force
+            Write-Host "Empacotado: $($z.Name)"
+          }
 
-      - name: Generate SHA256 checksums (Windows)
+      - name: Upload portable Windows ZIP directly to Artifacts
         if: runner.os == 'Windows'
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step generate_checksums_windows
-
-      - name: Stage build artifacts
-        id: handoff
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step stage_handoff
-
-      - name: Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ steps.handoff.outputs.artifact_name }}
-          path: upload_staging
+          name: fluxer-desktop-portable-windows-${{ matrix.arch }}-${{ needs.meta.outputs.version }}
+          path: portable_release/*.zip
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
 
   upload:
     name: Assemble desktop release assets
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: false
     needs:
       - meta
       - shared_assets
@@ -498,8 +496,8 @@ jobs:
         id: create-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
-          client-id: ${{ vars.FLUXER_CI_APP_ID }}
-          private-key: ${{ secrets.FLUXO_CI_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.FLUXO_CI_APP_ID }}
+          private-key: ${{ secrets.FLUXO_CI_APP_ID }}
           owner: geovanheew
           repositories: fluxo
           permission-contents: read
@@ -534,7 +532,7 @@ jobs:
 
   publish_release:
     name: Publish GitHub desktop release
-    if: ${{ !cancelled() && needs.upload.result == 'success' }}
+    if: false
     needs:
       - meta
       - upload
@@ -566,8 +564,8 @@ jobs:
         id: create-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
-          client-id: ${{ vars.FLUXER_CI_APP_ID }}
-          private-key: ${{ secrets.FLUXO_CI_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.FLUXO_CI_APP_ID }}
+          private-key: ${{ secrets.FLUXO_CI_APP_ID }}
           owner: geovanheew
           repositories: fluxo
           permission-contents: write
