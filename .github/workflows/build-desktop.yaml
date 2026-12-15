@@ -73,8 +73,8 @@ jobs:
         id: create-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
-          client-id: ${{ vars.FLUXER_CI_APP_ID }}
-          private-key: ${{ secrets.FLUXO_CI_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.FLUXO_CI_APP_ID }}
+          private-key: ${{ secrets.FLUXO_CI_APP_ID }}
           owner: geovanheew
           repositories: fluxo
           permission-contents: read
