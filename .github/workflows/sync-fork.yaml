@@ -1,0 +1,39 @@
+name: Sync Fork Automatically
+
+on:
+  schedule:
+    # Roda automaticamente a cada 6 horas
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync with upstream (fluxerapp/fluxer)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/fluxerapp/fluxer.git
+          git fetch upstream main
+
+          # Faz merge dando preferência às novidades do upstream, mas resolvendo conflitos sem travar
+          git merge upstream/main -X theirs --no-edit || true
+
+          # Garante que o seu build-desktop.yaml customizado nunca seja sobrescrito pelo original
+          git checkout HEAD -- .github/workflows/build-desktop.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: keep custom build-desktop.yaml after upstream sync"
+          fi
+
+          git push origin main
