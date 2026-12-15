@@ -424,7 +424,15 @@ jobs:
             exit 1
           }
           $exeFile = Get-ChildItem -Path $unpackedDir.FullName -Filter "*.exe" | Select-Object -First 1
-          $icoFile = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "*.ico" | Where-Object { $_.FullName -notmatch "node_modules" } | Select-Object -First 1
+          $channelIcon = Join-Path "${{ env.WORKDIR }}/fluxer_desktop/build_resources/icons-${{ needs.meta.outputs.build_channel }}" "icon.ico"
+          $stableIcon = Join-Path "${{ env.WORKDIR }}/fluxer_desktop/build_resources/icons-stable" "icon.ico"
+          if (Test-Path $channelIcon) {
+            $icoFile = Get-Item $channelIcon
+          } elseif (Test-Path $stableIcon) {
+            $icoFile = Get-Item $stableIcon
+          } else {
+            $icoFile = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop/build_resources" -Recurse -Filter "icon.ico" | Select-Object -First 1
+          }
           $outDir = "${{ github.workspace }}/velopack_out"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
