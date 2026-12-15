@@ -413,181 +413,99 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step create_portable_zip_windows
 
-      - name: Package Windows app with Velopack
-        if: false
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step package_app_windows_velopack
+      - name: Package Windows Installer with Velopack (Unsigned)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $unpackedDir = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Directory -Recurse -Filter "win-unpacked" | Where-Object { $_.FullName -notmatch "node_modules" } | Select-Object -First 1
+          if (-not $unpackedDir) {
+            Write-Error "Pasta win-unpacked nao encontrada!"
+            exit 1
+          }
+          $exeFile = Get-ChildItem -Path $unpackedDir.FullName -Filter "*.exe" | Select-Object -First 1
+          $icoFile = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "*.ico" | Where-Object { $_.FullName -notmatch "node_modules" } | Select-Object -First 1
+          $outDir = "${{ github.workspace }}/velopack_out"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-      - name: Prepare portable artifact (Windows without Azure Signing)
+          $vpkArgs = @(
+            "pack",
+            "--packId", "FluxoDesktop",
+            "--packVersion", "${{ needs.meta.outputs.version }}",
+            "--packDir", $unpackedDir.FullName,
+            "--mainExe", $exeFile.Name,
+            "--outputDir", $outDir,
+            "--channel", "win-${{ matrix.arch }}"
+          )
+          if ($icoFile) {
+            $vpkArgs += @("--icon", $icoFile.FullName)
+          }
+
+          Write-Host "Executando: vpk $($vpkArgs -join ' ')"
+          vpk @vpkArgs
+
+      - name: Collect Windows Installer and Portable ZIP
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "portable_release" | Out-Null
+          New-Item -ItemType Directory -Force -Path "release_bundle" | Out-Null
           $zips = Get-ChildItem -Path "${{ env.WORKDIR }}/fluxer_desktop" -Recurse -Filter "*.zip" | Where-Object { $_.FullName -notmatch "node_modules" }
-          if (-not $zips) {
-            Write-Error "Nenhum arquivo .zip portatil encontrado!"
+          foreach ($z in $zips) {
+            Copy-Item $z.FullName -Destination "release_bundle/" -Force
+            Write-Host "ZIP Portatil coletado: $($z.Name)"
+          }
+          $setupExes = Get-ChildItem -Path "${{ github.workspace }}/velopack_out" -Filter "*Setup.exe" -ErrorAction SilentlyContinue
+          foreach ($exe in $setupExes) {
+            Copy-Item $exe.FullName -Destination "release_bundle/" -Force
+            Write-Host "Instalador coletado: $($exe.Name)"
+          }
+          if (-not (Get-ChildItem -Path "release_bundle")) {
+            Write-Error "Nenhum arquivo gerado para release!"
             exit 1
           }
-          foreach ($z in $zips) {
-            Copy-Item $z.FullName -Destination "portable_release/" -Force
-            Write-Host "Empacotado: $($z.Name)"
-          }
 
-      - name: Upload portable Windows ZIP directly to Artifacts
+      - name: Upload Windows Build Artifacts
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: fluxer-desktop-portable-windows-${{ matrix.arch }}-${{ needs.meta.outputs.version }}
-          path: portable_release/*.zip
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-
-  upload:
-    name: Assemble desktop release assets
-    if: false
-    needs:
-      - meta
-      - shared_assets
-      - build
-    runs-on: ubuntu-24.04-arm
-    environment: desktop-releases
-    timeout-minutes: 180
-    permissions:
-      actions: read
-      contents: read
-    env:
-      BUILD_VERSION: ${{ needs.meta.outputs.version }}
-      PUB_DATE: ${{ needs.meta.outputs.pub_date }}
-      SOURCE_SHA: ${{ needs.meta.outputs.source_sha }}
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ needs.meta.outputs.source_sha }}
-          fetch-depth: 0
-
-      - name: Set up Rust toolchain (CI helpers)
-        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
-        with:
-          toolchain: "1.100.1"
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          path: artifacts
-          pattern: fluxer-desktop-${{ needs.meta.outputs.build_channel }}-*
-
-      - name: Build payload layout (+ manifest.json)
-        env:
-          PUB_DATE: ${{ needs.meta.outputs.pub_date }}
-        run: >-
-          cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- build-desktop
-          --step build_payload
-
-      - name: Download desktop module packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: desktop-modules-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-${{ needs.meta.outputs.source_sha }}
-          path: desktop-modules
-
-      - name: Create token
-        id: create-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
-        with:
-          client-id: ${{ vars.FLUXO_CI_APP_ID }}
-          private-key: ${{ secrets.FLUXO_CI_APP_ID }}
-          owner: geovanheew
-          repositories: fluxo
-          permission-contents: read
-
-      - name: Check which shells run these modules
-        env:
-          GH_TOKEN: ${{ steps.create-token.outputs.token }}
-          SHELL_CONTRACT: ${{ inputs.shell_contract }}
-          DESKTOP_MODULES_ONLY_RELEASE: false
-        run: >-
-          cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- build-desktop
-          --step check_shell_contract
-
-      - name: Build desktop module manifest
-        run: >-
-          cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- build-desktop
-          --step build_module_manifest
-
-      - name: Prepare GitHub release assets
-        run: >-
-          cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- build-desktop
-          --step prepare_release_assets
-
-      - name: Upload GitHub release assets
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: fluxer-desktop-release-assets
-          path: release_assets
+          name: fluxer-desktop-windows-${{ matrix.arch }}-${{ needs.meta.outputs.version }}
+          path: release_bundle/*
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
 
   publish_release:
-    name: Publish GitHub desktop release
-    if: false
+    name: Publish GitHub Desktop Release
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     needs:
       - meta
-      - upload
-    runs-on: ubuntu-24.04-arm
-    environment: desktop-releases
-    timeout-minutes: 60
+      - build
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      BUILD_VERSION: ${{ needs.meta.outputs.version }}
     steps:
-      - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ needs.meta.outputs.source_sha }}
-
-      - name: Set up Rust toolchain (CI helpers)
-        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
-        with:
-          toolchain: "1.100.1"
-
-      - name: Download GitHub release assets
+      - name: Download Windows Build Artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: fluxer-desktop-release-assets
-          path: release_assets
+          name: fluxer-desktop-windows-x64-${{ needs.meta.outputs.version }}
+          path: release_files
 
-      - name: Create token
-        id: create-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+      - name: Publish Release on GitHub
+        uses: softprops/action-gh-release@v2
         with:
-          client-id: ${{ vars.FLUXO_CI_APP_ID }}
-          private-key: ${{ secrets.FLUXO_CI_APP_ID }}
-          owner: geovanheew
-          repositories: fluxo
-          permission-contents: write
+          tag_name: fluxer-desktop-${{ needs.meta.outputs.build_channel }}@${{ needs.meta.outputs.version }}
+          name: Fluxo Desktop (${{ needs.meta.outputs.build_channel }}) v${{ needs.meta.outputs.version }}
+          target_commitish: ${{ needs.meta.outputs.source_sha }}
+          prerelease: ${{ needs.meta.outputs.build_channel == 'canary' }}
+          body: |
+            ## Fluxo Desktop — Windows x64 Build (`v${{ needs.meta.outputs.version }}`)
 
-      - name: Publish GitHub desktop release
+            Compiled directly from source (`geovanheew/fluxo`) without Azure Trusted Signing.
+
+            ### Downloads
+            - **`*-Setup.exe`:** Windows installer (Velopack) — installs automatically into `%LOCALAPPDATA%` and creates Start Menu / Desktop shortcuts.
+            - **`*.zip`:** Standalone portable archive — extract anywhere and run directly without installing.
+
+            > **Note:** Since this is an unsigned community/fork build, Windows SmartScreen may show a warning on first run. Click **More info** → **Run anyway**.
+          files: release_files/*
         env:
-          GH_TOKEN: ${{ steps.create-token.outputs.token }}
-          SOURCE_SHA: ${{ needs.meta.outputs.source_sha }}
-          RELEASE_BASELINE_SHA: ${{ vars.RELEASE_BASELINE_SHA }}
-        run: |
-          set -euo pipefail
-          release_args=(
-            release publish
-            --component "fluxer-desktop-${BUILD_CHANNEL}"
-            --build-version "${BUILD_VERSION}"
-            --source-sha "${SOURCE_SHA}"
-            --asset-dir release_assets
-          )
-          if [[ -n "${RELEASE_BASELINE_SHA}" ]]; then
-            release_args+=(--previous-sha "${RELEASE_BASELINE_SHA}")
-          fi
-          if [[ "${BUILD_CHANNEL}" == "canary" ]]; then
-            release_args+=(--prerelease)
-          fi
-          cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- "${release_args[@]}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
