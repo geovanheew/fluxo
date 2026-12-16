@@ -112,7 +112,7 @@ function getDefaultDesktopTroubleshootingSettings(): DesktopTroubleshootingSetti
 function getDefaultDesktopWindowBehaviorSettings(): DesktopWindowBehaviorSettings {
 	return {
 		showTrayIcon: true,
-		coloredTrayIcon: false,
+		coloredTrayIcon: true,
 		monochromeTrayIconTone: 'auto',
 		darkTaskbarBadge: false,
 		unreadLauncherBadge: false,

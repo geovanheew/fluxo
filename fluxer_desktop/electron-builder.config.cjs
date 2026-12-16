@@ -9,7 +9,7 @@ const {promisify} = require('node:util');
 const execFileAsync = promisify(execFile);
 const CHANNELS = {
 	stable: {
-		productName: 'Fluxer',
+		productName: 'Fluxo',
 		linuxOptDirName: 'Fluxer',
 		artifactProductName: 'Fluxer',
 		appId: 'app.fluxer',
@@ -24,7 +24,7 @@ const CHANNELS = {
 		provisioningProfile: 'build_resources/profiles/Fluxer.provisionprofile',
 	},
 	canary: {
-		productName: 'Fluxer Canary',
+		productName: 'Fluxo Canary',
 		linuxOptDirName: 'fluxer-canary',
 		artifactProductName: 'Fluxer-Canary',
 		appId: 'app.fluxer.canary',
@@ -39,7 +39,7 @@ const CHANNELS = {
 		provisioningProfile: 'build_resources/profiles/Fluxer_Canary.provisionprofile',
 	},
 	development: {
-		productName: 'Fluxer Development',
+		productName: 'Fluxo Development',
 		linuxOptDirName: 'fluxer-development',
 		artifactProductName: 'Fluxer-Development',
 		appId: 'app.fluxer.development',
